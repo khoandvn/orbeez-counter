@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f0c29">
   <title>🫧 Orbeez Counter</title>
+  <link rel="manifest" href="manifest.json">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -12,220 +16,73 @@
       background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
       color: white;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
+      overflow-x: hidden;
     }
+
+    /* ---- SETUP SCREEN ---- */
+    .setup-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+      text-align: center;
+      width: 100%;
+    }
+    .setup-screen.hidden { display: none; }
+    .setup-logo { font-size: 72px; margin-bottom: 16px; }
+    .setup-title { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .setup-subtitle { font-size: 14px; opacity: 0.6; margin-bottom: 32px; }
+    .setup-input {
+      width: 100%;
+      max-width: 400px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.08);
+      color: white;
+      font-size: 15px;
+      outline: none;
+      text-align: center;
+      font-family: monospace;
+    }
+    .setup-input::placeholder { color: rgba(255,255,255,0.3); }
+    .setup-input:focus { border-color: #4d96ff; }
+    .setup-hint {
+      font-size: 12px;
+      opacity: 0.5;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+    .setup-hint a { color: #4d96ff; }
+    .setup-start {
+      margin-top: 24px;
+      padding: 16px 48px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #6bcb77, #4d96ff);
+      color: white;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .setup-start:disabled { opacity: 0.4; }
+
+    /* ---- MAIN APP ---- */
+    .app-screen { display: none; width: 100%; align-items: center; flex-direction: column; }
+    .app-screen.active { display: flex; }
 
     .header {
       text-align: center;
-      padding: 20px 16px 10px;
+      padding: 16px 16px 6px;
     }
-    .header h1 { font-size: 24px; }
-    .header p { font-size: 13px; opacity: 0.7; margin-top: 4px; }
-
-    /* Camera / Preview area */
-    .camera-container {
-      position: relative;
-      width: 94%;
-      max-width: 500px;
-      aspect-ratio: 4/3;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #111;
-      margin: 10px 0;
-      border: 2px solid rgba(255,255,255,0.1);
-    }
-    .camera-container video,
-    .camera-container canvas,
-    .camera-container img {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .camera-container canvas { display: none; }
-
-    /* Counting line overlay */
-    .counting-line {
-      position: absolute;
-      top: 50%; left: 0; right: 0;
-      height: 3px;
-      background: rgba(255, 50, 50, 0.8);
-      box-shadow: 0 0 10px rgba(255, 50, 50, 0.5);
-      pointer-events: none;
-      z-index: 2;
-    }
-    .counting-line::after {
-      content: '— COUNTING LINE —';
-      position: absolute;
-      top: -20px; left: 50%;
-      transform: translateX(-50%);
-      font-size: 10px;
-      color: rgba(255, 50, 50, 0.9);
-      white-space: nowrap;
-      font-weight: bold;
-    }
-
-    /* Result display */
-    .result-panel {
-      width: 94%;
-      max-width: 500px;
-      background: rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 20px;
-      margin: 10px 0;
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.1);
-      display: none;
-    }
-    .result-panel.active { display: block; }
-
-    .total-count {
-      font-size: 64px;
-      font-weight: 800;
-      text-align: center;
-      background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1.1;
-    }
-    .total-label {
-      text-align: center;
-      font-size: 14px;
-      opacity: 0.6;
-      margin-bottom: 12px;
-    }
-
-    .confidence {
-      text-align: center;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      display: inline-block;
-      margin: 0 auto 12px;
-      width: fit-content;
-    }
-    .confidence.high   { background: rgba(107,203,119,0.2); color: #6bcb77; }
-    .confidence.medium { background: rgba(255,217,61,0.2);  color: #ffd93d; }
-    .confidence.low    { background: rgba(255,107,107,0.2); color: #ff6b6b; }
-
-    .color-breakdown {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 10px;
-    }
-    .color-tag {
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 13px;
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.15);
-    }
-
-    .notes {
-      margin-top: 12px;
-      font-size: 12px;
-      opacity: 0.6;
-      text-align: center;
-      font-style: italic;
-    }
-
-    /* Buttons */
-    .controls {
-      display: flex;
-      gap: 12px;
-      margin: 10px 0 30px;
-      width: 94%;
-      max-width: 500px;
-    }
-    .btn {
-      flex: 1;
-      padding: 16px;
-      border: none;
-      border-radius: 14px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .btn:active { transform: scale(0.96); }
-
-    .btn-capture {
-      background: linear-gradient(135deg, #6bcb77, #4d96ff);
-      color: white;
-    }
-    .btn-switch {
-      background: rgba(255,255,255,0.1);
-      color: white;
-      flex: 0 0 56px;
-    }
-
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    /* Loading spinner */
-    .loading {
-      display: none;
-      text-align: center;
-      padding: 30px;
-    }
-    .loading.active { display: block; }
-    .spinner {
-      width: 40px; height: 40px;
-      border: 4px solid rgba(255,255,255,0.1);
-      border-top-color: #4d96ff;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 12px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* History */
-    .history {
-      width: 94%;
-      max-width: 500px;
-      margin-bottom: 30px;
-    }
-    .history h3 {
-      font-size: 14px;
-      opacity: 0.5;
-      margin-bottom: 8px;
-    }
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      padding: 10px 14px;
-      background: rgba(255,255,255,0.05);
-      border-radius: 10px;
-      margin-bottom: 6px;
-      font-size: 14px;
-    }
-    .history-total {
-      font-weight: 700;
-      color: #6bcb77;
-    }
-    .running-total {
-      text-align: center;
-      font-size: 18px;
-      margin-top: 8px;
-      padding: 12px;
-      background: rgba(107,203,119,0.1);
-      border-radius: 12px;
-      border: 1px solid rgba(107,203,119,0.2);
-    }
-    .running-total span {
-      font-weight: 800;
-      font-size: 24px;
-      color: #6bcb77;
-    }
+    .header h1 { font-size: 22px; }
+    .header p { font-size: 12px; opacity: 0.6; margin-top: 2px; }
 
     /* Mode toggle */
     .mode-toggle {
@@ -235,7 +92,7 @@
       border-radius: 10px;
       padding: 4px;
       margin: 8px 0;
-      width: 94%;
+      width: 92%;
       max-width: 500px;
     }
     .mode-btn {
@@ -254,78 +111,376 @@
       background: rgba(255,255,255,0.15);
       color: white;
     }
+
+    /* Camera */
+    .camera-container {
+      position: relative;
+      width: 92%;
+      max-width: 500px;
+      aspect-ratio: 4/3;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #111;
+      margin: 8px 0;
+      border: 2px solid rgba(255,255,255,0.1);
+    }
+    .camera-container video,
+    .camera-container img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .counting-line {
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 3px;
+      background: rgba(255, 50, 50, 0.8);
+      box-shadow: 0 0 10px rgba(255, 50, 50, 0.5);
+      pointer-events: none;
+      z-index: 2;
+      display: none;
+    }
+    .counting-line::after {
+      content: '— COUNTING LINE —';
+      position: absolute;
+      top: -18px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      color: rgba(255, 50, 50, 0.9);
+      white-space: nowrap;
+      font-weight: bold;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin: 8px 0;
+      width: 92%;
+      max-width: 500px;
+    }
+    .btn {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-capture {
+      background: linear-gradient(135deg, #6bcb77, #4d96ff);
+      color: white;
+    }
+    .btn-switch {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      flex: 0 0 52px;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Loading */
+    .loading { display: none; text-align: center; padding: 24px; }
+    .loading.active { display: block; }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 4px solid rgba(255,255,255,0.1);
+      border-top-color: #4d96ff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 10px;
+    }
+    .loading p { font-size: 14px; opacity: 0.7; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Result */
+    .result-panel {
+      width: 92%;
+      max-width: 500px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 8px 0;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: none;
+    }
+    .result-panel.active { display: block; }
+
+    .total-count {
+      font-size: 60px;
+      font-weight: 800;
+      text-align: center;
+      background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+    }
+    .total-label {
+      text-align: center;
+      font-size: 13px;
+      opacity: 0.6;
+      margin-bottom: 10px;
+    }
+
+    .confidence {
+      text-align: center;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      display: inline-block;
+      margin: 0 auto 10px;
+      width: fit-content;
+    }
+    .confidence.high   { background: rgba(107,203,119,0.2); color: #6bcb77; }
+    .confidence.medium { background: rgba(255,217,61,0.2);  color: #ffd93d; }
+    .confidence.low    { background: rgba(255,107,107,0.2); color: #ff6b6b; }
+
+    .color-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .color-tag {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .notes {
+      margin-top: 10px;
+      font-size: 11px;
+      opacity: 0.5;
+      text-align: center;
+      font-style: italic;
+    }
+
+    /* History */
+    .history {
+      width: 92%;
+      max-width: 500px;
+      margin-bottom: 24px;
+      display: none;
+    }
+    .history.active { display: block; }
+    .history h3 { font-size: 13px; opacity: 0.5; margin-bottom: 6px; }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+    .history-total { font-weight: 700; color: #6bcb77; }
+    .running-total {
+      text-align: center;
+      font-size: 16px;
+      margin-top: 8px;
+      padding: 10px;
+      background: rgba(107,203,119,0.1);
+      border-radius: 12px;
+      border: 1px solid rgba(107,203,119,0.2);
+    }
+    .running-total span {
+      font-weight: 800;
+      font-size: 22px;
+      color: #6bcb77;
+    }
+
+    /* Settings gear */
+    .settings-btn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: white;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    /* Error toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #ff4757;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 13px;
+      z-index: 100;
+      transition: transform 0.3s;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <h1>🫧 Orbeez Counter</h1>
-    <p>AI đếm hạt ô zê qua camera</p>
-  </div>
+  <!-- ============ SETUP SCREEN ============ -->
+  <div class="setup-screen" id="setupScreen">
+    <div class="setup-logo">🫧</div>
+    <div class="setup-title">Orbeez Counter</div>
+    <div class="setup-subtitle">AI đếm hạt ô zê qua camera điện thoại</div>
 
-  <!-- Mode: Chụp 1 lần vs Băng chuyền (liên tục) -->
-  <div class="mode-toggle">
-    <button class="mode-btn active" onclick="setMode('single')">📸 Chụp 1 lần</button>
-    <button class="mode-btn" onclick="setMode('conveyor')">🔄 Băng chuyền</button>
-  </div>
-
-  <!-- Camera preview -->
-  <div class="camera-container">
-    <video id="video" autoplay playsinline muted></video>
-    <canvas id="canvas"></canvas>
-    <img id="preview" style="display:none" />
-    <div class="counting-line" style="display:none" id="countingLine"></div>
-  </div>
-
-  <!-- Controls -->
-  <div class="controls">
-    <button class="btn btn-capture" id="captureBtn" onclick="capture()">
-      📸 Chụp & Đếm
+    <input
+      type="password"
+      class="setup-input"
+      id="apiKeyInput"
+      placeholder="Paste Gemini API Key vào đây"
+      autocomplete="off"
+    />
+    <div class="setup-hint">
+      Lấy key miễn phí tại
+      <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a><br>
+      Key được lưu trên máy bạn, không gửi đi đâu khác.
+    </div>
+    <button class="setup-start" id="startBtn" onclick="saveKeyAndStart()">
+      Bắt đầu →
     </button>
-    <button class="btn btn-switch" onclick="switchCamera()">🔄</button>
   </div>
 
-  <!-- Loading -->
-  <div class="loading" id="loading">
-    <div class="spinner"></div>
-    <p>🧠 AI đang đếm hạt...</p>
-  </div>
+  <!-- ============ MAIN APP ============ -->
+  <div class="app-screen" id="appScreen">
+    <button class="settings-btn" onclick="showSetup()">⚙️</button>
 
-  <!-- Result -->
-  <div class="result-panel" id="resultPanel">
-    <div class="total-count" id="totalCount">0</div>
-    <div class="total-label">hạt Orbeez</div>
-    <div style="text-align:center">
-      <div class="confidence" id="confidence">—</div>
+    <div class="header">
+      <h1>🫧 Orbeez Counter</h1>
+      <p>Hướng camera vào hạt ô zê rồi bấm Chụp</p>
     </div>
-    <div class="color-breakdown" id="colorBreakdown"></div>
-    <div class="notes" id="notes"></div>
-  </div>
 
-  <!-- History (cho mode băng chuyền) -->
-  <div class="history" id="history" style="display:none">
-    <h3>📋 Lịch sử đếm</h3>
-    <div id="historyList"></div>
-    <div class="running-total">
-      Tổng tích lũy: <span id="runningTotal">0</span> hạt
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="modeSingle" onclick="setMode('single')">📸 Chụp 1 lần</button>
+      <button class="mode-btn" id="modeConveyor" onclick="setMode('conveyor')">🔄 Băng chuyền</button>
+    </div>
+
+    <div class="camera-container">
+      <video id="video" autoplay playsinline muted></video>
+      <img id="preview" style="display:none" alt="preview" />
+      <div class="counting-line" id="countingLine"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-capture" id="captureBtn" onclick="capture()">
+        📸 Chụp & Đếm
+      </button>
+      <button class="btn btn-switch" onclick="switchCamera()">🔄</button>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>🧠 AI đang đếm hạt...</p>
+    </div>
+
+    <div class="result-panel" id="resultPanel">
+      <div class="total-count" id="totalCount">0</div>
+      <div class="total-label">hạt Orbeez</div>
+      <div style="text-align:center">
+        <div class="confidence" id="confidence">—</div>
+      </div>
+      <div class="color-breakdown" id="colorBreakdown"></div>
+      <div class="notes" id="notes"></div>
+    </div>
+
+    <div class="history" id="history">
+      <h3>📋 Lịch sử đếm</h3>
+      <div id="historyList"></div>
+      <div class="running-total">
+        Tổng tích lũy: <span id="runningTotal">0</span> hạt
+      </div>
     </div>
   </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
 
 <script>
-  let video = document.getElementById('video');
-  let canvas = document.getElementById('canvas');
-  let preview = document.getElementById('preview');
-  let currentFacing = 'environment'; // Camera sau
+  // ============================================================
+  // STATE
+  // ============================================================
+  let apiKey = '';
+  let video, preview, canvas;
+  let currentFacing = 'environment';
   let mode = 'single';
   let conveyorInterval = null;
+  let isConveyorRunning = false;
   let runningTotal = 0;
   let captureCount = 0;
 
   // ============================================================
-  // Khởi động camera
+  // INIT
+  // ============================================================
+  window.addEventListener('DOMContentLoaded', () => {
+    video = document.getElementById('video');
+    preview = document.getElementById('preview');
+    canvas = document.createElement('canvas');
+
+    // Check saved key
+    const savedKey = localStorage.getItem('orbeez_api_key');
+    if (savedKey) {
+      apiKey = savedKey;
+      document.getElementById('apiKeyInput').value = savedKey;
+      showApp();
+    }
+  });
+
+  // ============================================================
+  // SETUP / API KEY
+  // ============================================================
+  function saveKeyAndStart() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    if (!key || key.length < 10) {
+      showToast('Vui lòng nhập API Key hợp lệ');
+      return;
+    }
+    apiKey = key;
+    localStorage.setItem('orbeez_api_key', key);
+    showApp();
+  }
+
+  function showSetup() {
+    document.getElementById('setupScreen').classList.remove('hidden');
+    document.getElementById('appScreen').classList.remove('active');
+    stopConveyor();
+    if (video && video.srcObject) {
+      video.srcObject.getTracks().forEach(t => t.stop());
+    }
+  }
+
+  function showApp() {
+    document.getElementById('setupScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.add('active');
+    startCamera();
+  }
+
+  // ============================================================
+  // CAMERA
   // ============================================================
   async function startCamera() {
     try {
+      if (video.srcObject) {
+        video.srcObject.getTracks().forEach(t => t.stop());
+      }
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: currentFacing,
@@ -337,88 +492,135 @@
       video.style.display = 'block';
       preview.style.display = 'none';
     } catch (err) {
-      alert('Không thể mở camera: ' + err.message);
+      showToast('Không mở được camera: ' + err.message);
     }
   }
 
   function switchCamera() {
-    // Dừng camera hiện tại
-    if (video.srcObject) {
-      video.srcObject.getTracks().forEach(t => t.stop());
-    }
     currentFacing = currentFacing === 'environment' ? 'user' : 'environment';
     startCamera();
   }
 
   // ============================================================
-  // Chụp ảnh & gửi lên server
+  // CAPTURE & COUNT (gọi thẳng Gemini REST API)
   // ============================================================
   async function capture() {
     const btn = document.getElementById('captureBtn');
     btn.disabled = true;
 
-    // Chụp frame từ video
+    // Chụp frame
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(video, 0, 0);
+    canvas.getContext('2d').drawImage(video, 0, 0);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+    const base64 = dataUrl.split(',')[1];
 
     // Hiện preview
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
     preview.src = dataUrl;
     preview.style.display = 'block';
     video.style.display = 'none';
 
-    // Hiện loading
     document.getElementById('loading').classList.add('active');
     document.getElementById('resultPanel').classList.remove('active');
 
     try {
-      // Chuyển thành blob để gửi
-      const blob = await (await fetch(dataUrl)).blob();
-      const formData = new FormData();
-      formData.append('image', blob, 'capture.jpg');
-
-      const res = await fetch('/api/count', { method: 'POST', body: formData });
-      const data = await res.json();
-
-      if (data.success) {
-        showResult(data);
-      } else {
-        alert(data.error || 'Lỗi không xác định');
-      }
+      const result = await callGemini(base64);
+      showResult(result);
     } catch (err) {
-      alert('Lỗi kết nối: ' + err.message);
+      showToast(err.message);
     }
 
     document.getElementById('loading').classList.remove('active');
     btn.disabled = false;
 
-    // Nếu mode single, quay lại camera sau 3 giây
+    // Quay lại camera
     if (mode === 'single') {
       setTimeout(() => {
         video.style.display = 'block';
         preview.style.display = 'none';
-      }, 3000);
+      }, 2500);
+    }
+  }
+
+  async function callGemini(base64Image) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+    const body = {
+      contents: [{
+        parts: [
+          {
+            inline_data: {
+              mime_type: "image/jpeg",
+              data: base64Image
+            }
+          },
+          {
+            text: `You are a precision counting assistant for small round beads (Orbeez / water beads) on a conveyor belt or surface.
+
+TASK: Count the EXACT number of individual beads visible in this image.
+
+RULES:
+1. Count every single bead you can see, even partially visible ones at edges.
+2. If beads overlap, estimate how many are stacked/hidden.
+3. Group by color if possible.
+4. Be as precise as possible.
+
+RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences, no extra text):
+{"total": <number>, "confidence": "<high|medium|low>", "by_color": {"<color>": <count>}, "notes": "<observations>"}`
+          }
+        ]
+      }],
+      generationConfig: {
+        temperature: 0.1,
+        maxOutputTokens: 256
+      }
+    };
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      if (res.status === 403 || res.status === 401) {
+        throw new Error('API Key không hợp lệ. Bấm ⚙️ để nhập lại.');
+      }
+      throw new Error(err.error?.message || `Lỗi API (${res.status})`);
+    }
+
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+    // Parse JSON
+    let jsonStr = text.trim();
+    const fenceMatch = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (fenceMatch) jsonStr = fenceMatch[1].trim();
+
+    try {
+      return JSON.parse(jsonStr);
+    } catch {
+      // Fallback: tìm JSON trong text
+      const jsonMatch = jsonStr.match(/\{[\s\S]*\}/);
+      if (jsonMatch) return JSON.parse(jsonMatch[0]);
+      throw new Error('Không đọc được kết quả. Thử chụp lại.');
     }
   }
 
   // ============================================================
-  // Hiển thị kết quả
+  // SHOW RESULT
   // ============================================================
   function showResult(data) {
-    const panel = document.getElementById('resultPanel');
-    panel.classList.add('active');
+    document.getElementById('resultPanel').classList.add('active');
+    document.getElementById('totalCount').textContent = data.total ?? '?';
 
-    // Tổng
-    document.getElementById('totalCount').textContent = data.total;
-
-    // Confidence
     const conf = document.getElementById('confidence');
-    conf.textContent = {high:'✅ Độ tin cậy cao', medium:'⚠️ Trung bình', low:'❓ Thấp'}[data.confidence] || data.confidence;
+    const labels = { high: '✅ Độ tin cậy cao', medium: '⚠️ Trung bình', low: '❓ Thấp' };
+    conf.textContent = labels[data.confidence] || data.confidence;
     conf.className = 'confidence ' + (data.confidence || 'medium');
 
-    // Màu sắc
     const breakdown = document.getElementById('colorBreakdown');
     breakdown.innerHTML = '';
     if (data.by_color) {
@@ -430,11 +632,10 @@
       }
     }
 
-    // Ghi chú
     document.getElementById('notes').textContent = data.notes || '';
 
-    // Nếu mode băng chuyền → cập nhật history
-    if (mode === 'conveyor') {
+    // Conveyor history
+    if (mode === 'conveyor' && typeof data.total === 'number') {
       captureCount++;
       runningTotal += data.total;
 
@@ -446,72 +647,73 @@
         <span class="history-total">+${data.total}</span>
       `;
       list.prepend(item);
-
       document.getElementById('runningTotal').textContent = runningTotal;
     }
   }
 
   // ============================================================
-  // Chế độ: single vs conveyor (băng chuyền)
+  // MODE: single vs conveyor
   // ============================================================
   function setMode(m) {
     mode = m;
-    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-    event.target.classList.add('active');
+    document.getElementById('modeSingle').classList.toggle('active', m === 'single');
+    document.getElementById('modeConveyor').classList.toggle('active', m === 'conveyor');
 
-    const line = document.getElementById('countingLine');
-    const history = document.getElementById('history');
+    document.getElementById('countingLine').style.display = m === 'conveyor' ? 'block' : 'none';
+    document.getElementById('history').classList.toggle('active', m === 'conveyor');
+
     const btn = document.getElementById('captureBtn');
-
     if (m === 'conveyor') {
-      line.style.display = 'block';
-      history.style.display = 'block';
-      btn.innerHTML = '🔄 Chụp liên tục (mỗi 3s)';
+      btn.textContent = '🔄 Bắt đầu đếm liên tục';
       btn.onclick = toggleConveyor;
     } else {
-      line.style.display = 'none';
-      history.style.display = 'none';
       btn.innerHTML = '📸 Chụp & Đếm';
       btn.onclick = capture;
       stopConveyor();
     }
   }
 
-  let isConveyorRunning = false;
-
   function toggleConveyor() {
-    if (isConveyorRunning) {
-      stopConveyor();
-    } else {
-      startConveyor();
-    }
+    isConveyorRunning ? stopConveyor() : startConveyor();
   }
 
   function startConveyor() {
     isConveyorRunning = true;
     const btn = document.getElementById('captureBtn');
-    btn.innerHTML = '⏹ Dừng đếm';
+    btn.textContent = '⏹ Dừng đếm';
     btn.style.background = 'linear-gradient(135deg, #ff6b6b, #ee5a24)';
-
-    // Chụp ngay lần đầu, sau đó mỗi 3 giây
     capture();
     conveyorInterval = setInterval(() => {
       video.style.display = 'block';
       preview.style.display = 'none';
       capture();
-    }, 4000);
+    }, 5000);
   }
 
   function stopConveyor() {
     isConveyorRunning = false;
     clearInterval(conveyorInterval);
     const btn = document.getElementById('captureBtn');
-    btn.innerHTML = '🔄 Chụp liên tục (mỗi 3s)';
+    btn.textContent = '🔄 Bắt đầu đếm liên tục';
     btn.style.background = 'linear-gradient(135deg, #6bcb77, #4d96ff)';
   }
 
-  // Start!
-  startCamera();
+  // ============================================================
+  // TOAST
+  // ============================================================
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // Handle Enter on API key input
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.activeElement?.id === 'apiKeyInput') {
+      saveKeyAndStart();
+    }
+  });
 </script>
 
 </body>
