@@ -2,7 +2,7 @@
   "name": "Orbeez Counter",
   "short_name": "OzCounter",
   "description": "AI đếm hạt ô zê qua camera",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#0f0c29",
   "theme_color": "#0f0c29",

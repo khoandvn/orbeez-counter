@@ -6,7 +6,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
 
 // Chỉ serve static files — mọi xử lý AI chạy trên browser
-app.use(express.static(join(__dirname, "public")));
+app.use(express.static(__dirname));
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, "0.0.0.0", () => {
