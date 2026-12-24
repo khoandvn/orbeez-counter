@@ -259,6 +259,20 @@
       z-index: 5;
       pointer-events: none;
     }
+    .cam-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(0,0,0,0.78);
+      z-index: 3;
+      padding: 16px;
+      text-align: center;
+    }
+    .cam-fallback p { font-size: 12px; opacity: 0.8; }
 
     /* ---- STATS ---- */
     .stat-card {
@@ -498,11 +512,18 @@
       <canvas id="overlayCanvas"></canvas>
       <canvas id="snapshotCanvas" class="hidden"></canvas>
 
+      <div class="cam-fallback hidden" id="camFallback">
+        <p id="camFallbackMsg">Camera đang tạm tắt hoặc bị tab khác chiếm quyền</p>
+        <button class="btn btn-primary btn-sm" style="flex:0" onclick="startCamera()">📷 Bật lại Camera</button>
+      </div>
+
       <div class="hud-top">
         <div class="badge" id="statusBadge">LIVE • 60 FPS</div>
       </div>
       <div class="snap-hint hidden" id="snapHint">👆 Chạm ảnh để THÊM (+1) • Chạm số để XÓA (-1)</div>
     </div>
+
+    <input type="file" id="nativeFileInput" accept="image/*" capture="environment" class="hidden" onchange="handleNativeFile(event)" />
 
     <!-- MODE 1: ĐẾM LỖ Ô-ZÊ OFFLINE (Tách được cả hạt dính nhau!) -->
     <div id="offlineUI" style="width:100%;display:flex;flex-direction:column;align-items:center;">
@@ -537,8 +558,8 @@
       <div class="controls">
         <button class="btn btn-ai" id="aiSnapBtn" onclick="captureWithAI()">🤖 Chụp & Đếm bằng Gemini AI</button>
         <button class="btn btn-secondary hidden" id="aiResumeBtn" onclick="resumeLiveCamera()">🔄 Chụp mới</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('nativeFileInput').click()" title="Chụp bằng Camera gốc / Chọn ảnh">🖼️</button>
         <button class="btn btn-secondary" onclick="toggleTorch()" title="Đèn Flash">🔦</button>
-        <button class="btn btn-secondary" onclick="switchCamera()" title="Đổi camera">📷</button>
       </div>
     </div>
 
@@ -779,24 +800,74 @@
   let detectedPoints = [];
 
   async function startCamera() {
+    const fb = document.getElementById('camFallback');
+    const fbMsg = document.getElementById('camFallbackMsg');
     try {
       if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: currentFacing },
           width: { ideal: 1280 },
-          height: { ideal: 960 },
-          frameRate: { ideal: 30 }
+          height: { ideal: 960 }
         },
         audio: false
       });
       video.srcObject = stream;
+      const track = stream.getVideoTracks()[0];
+      if (track) {
+        track.onended = () => {
+          fbMsg.textContent = 'Camera vừa bị tạm ngắt. Bấm để bật lại.';
+          fb.classList.remove('hidden');
+        };
+      }
       await video.play();
+      fb.classList.add('hidden');
       torchOn = false;
       drawLiveRoiOverlay();
     } catch (err) {
-      showToast('Không mở được camera: ' + err.message);
+      fbMsg.textContent = 'Không mở được camera (thử đóng các tab camera khác hoặc bấm bật lại): ' + err.message;
+      fb.classList.remove('hidden');
     }
+  }
+
+  // Tự động bật lại camera khi quay lại tab trình duyệt trên điện thoại
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !document.getElementById('appWrap').classList.contains('hidden')) {
+      const track = video.srcObject?.getVideoTracks?.()[0];
+      if (!track || track.readyState !== 'live' || video.paused) {
+        startCamera();
+      }
+    }
+  });
+
+  // Hỗ trợ chụp bằng Camera gốc / chọn ảnh từ thư viện
+  function handleNativeFile(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1280;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      snapshotRawCanvas.width = Math.round(img.width * scale);
+      snapshotRawCanvas.height = Math.round(img.height * scale);
+      snapshotRawCanvas.getContext('2d').drawImage(img, 0, 0, snapshotRawCanvas.width, snapshotRawCanvas.height);
+
+      snapshotCanvas.width = snapshotRawCanvas.width;
+      snapshotCanvas.height = snapshotRawCanvas.height;
+      sCtx.drawImage(snapshotRawCanvas, 0, 0);
+      snapshotCanvas.classList.remove('hidden');
+
+      if (mode === 'ai') {
+        runAIOnCurrentSnapshot();
+      } else {
+        document.getElementById('snapHint').classList.remove('hidden');
+        document.getElementById('resumeCamBtn').classList.remove('hidden');
+        runOfflineDetection();
+      }
+      URL.revokeObjectURL(img.src);
+    };
+    img.src = URL.createObjectURL(file);
   }
 
   function drawLiveRoiOverlay() {
@@ -1081,6 +1152,19 @@
   // MODE 2: CHỤP AI (GEMINI)
   // ============================================================
   async function captureWithAI() {
+    if (!video.videoWidth) {
+      showToast('Camera live chưa bật — bấm 📷 Bật lại Camera hoặc nút 🖼️ để chụp bằng camera gốc.');
+      return;
+    }
+    captureVisibleVideoFrame(snapshotRawCanvas);
+    snapshotCanvas.width = snapshotRawCanvas.width;
+    snapshotCanvas.height = snapshotRawCanvas.height;
+    sCtx.drawImage(snapshotRawCanvas, 0, 0);
+    snapshotCanvas.classList.remove('hidden');
+    await runAIOnCurrentSnapshot();
+  }
+
+  async function runAIOnCurrentSnapshot() {
     if (!apiKey) {
       openApiModal();
       showToast('Nhập Gemini API Key để dùng Đếm bằng Gemini AI');
@@ -1097,11 +1181,6 @@
       return;
     }
 
-    captureVisibleVideoFrame(snapshotRawCanvas);
-    snapshotCanvas.width = snapshotRawCanvas.width;
-    snapshotCanvas.height = snapshotRawCanvas.height;
-    sCtx.drawImage(snapshotRawCanvas, 0, 0);
-    snapshotCanvas.classList.remove('hidden');
     document.getElementById('aiResumeBtn').classList.remove('hidden');
     document.getElementById('statusBadge').textContent = 'GEMINI AI • ĐANG ĐẾM';
 
