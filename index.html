@@ -46,13 +46,10 @@
       padding: 28px 22px;
       text-align: center;
     }
-    .login-logo { font-size: 54px; margin-bottom: 10px; }
-    .login-card h1 { font-size: 22px; margin-bottom: 6px; }
-    .login-card p { font-size: 13px; opacity: 0.68; margin-bottom: 20px; line-height: 1.5; }
-    .pass-wrap {
-      position: relative;
-      margin-bottom: 12px;
-    }
+    .login-logo { font-size: 50px; margin-bottom: 10px; }
+    .login-card h1 { font-size: 21px; margin-bottom: 6px; }
+    .login-card p { font-size: 13px; opacity: 0.7; margin-bottom: 18px; line-height: 1.5; }
+    .pass-wrap { position: relative; margin-bottom: 12px; }
     .pass-wrap input {
       width: 100%;
       padding: 14px 44px 14px 14px;
@@ -60,7 +57,7 @@
       border: 1.5px solid rgba(255,255,255,0.2);
       background: rgba(0,0,0,0.25);
       color: white;
-      font-size: 15px;
+      font-size: 16px;
       outline: none;
     }
     .pass-wrap input:focus { border-color: #4d96ff; }
@@ -75,12 +72,7 @@
       cursor: pointer;
       padding: 4px;
     }
-    .login-error {
-      color: #ff6b6b;
-      font-size: 12px;
-      min-height: 18px;
-      margin-bottom: 10px;
-    }
+    .login-error { color: #ff6b6b; font-size: 12px; min-height: 18px; margin-bottom: 10px; }
     .login-btn {
       width: 100%;
       padding: 14px;
@@ -92,7 +84,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .login-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* ---- MAIN APP ---- */
     .app-wrap {
@@ -102,17 +93,16 @@
       align-items: center;
     }
 
-    /* ---- HEADER ---- */
     .header {
-      width: 92%;
-      max-width: 520px;
+      width: 94%;
+      max-width: 540px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 4px 6px;
+      padding: 12px 2px 6px;
       gap: 8px;
     }
-    .header-left h1 { font-size: 19px; }
+    .header-left h1 { font-size: 18px; }
     .header-left p { font-size: 11px; opacity: 0.65; margin-top: 2px; }
     .header-actions { display: flex; gap: 6px; }
     .settings-btn {
@@ -129,12 +119,12 @@
 
     /* ---- API USAGE BANNER ---- */
     .api-usage-bar {
-      width: 92%;
-      max-width: 520px;
+      width: 94%;
+      max-width: 540px;
       background: rgba(255,255,255,0.07);
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 12px;
-      padding: 9px 12px;
+      padding: 8px 12px;
       margin: 4px 0 6px;
       font-size: 12px;
     }
@@ -142,13 +132,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .api-usage-text { font-weight: 600; }
-    .api-usage-sub { font-size: 11px; opacity: 0.72; }
-    .realtime-free-tag {
+    .api-usage-sub { font-size: 11px; opacity: 0.75; }
+    .free-tag {
       background: rgba(107,203,119,0.18);
       color: #6bcb77;
       padding: 2px 8px;
@@ -173,55 +163,73 @@
 
     /* ---- MODE TABS ---- */
     .mode-toggle {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 4px;
       background: rgba(255,255,255,0.08);
       border-radius: 12px;
       padding: 4px;
       margin: 4px 0 6px;
-      width: 92%;
-      max-width: 520px;
+      width: 94%;
+      max-width: 540px;
     }
     .mode-btn {
-      flex: 1;
-      padding: 9px 6px;
+      padding: 9px 4px;
       border: none;
       border-radius: 9px;
       background: transparent;
-      color: rgba(255,255,255,0.55);
-      font-size: 13px;
-      font-weight: 600;
+      color: rgba(255,255,255,0.6);
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.15s;
     }
     .mode-btn.active {
-      background: rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.2);
       color: white;
     }
 
-    /* ---- CAMERA VIEWPORT ---- */
+    /* ---- HARDWARE-ACCELERATED CAMERA VIEWPORT ---- */
     .camera-container {
       position: relative;
-      width: 92%;
-      max-width: 520px;
+      width: 94%;
+      max-width: 540px;
       aspect-ratio: 4/3;
       border-radius: 16px;
       overflow: hidden;
       background: #000;
       margin: 6px 0;
-      border: 2px solid rgba(255,255,255,0.12);
+      border: 2px solid rgba(255,255,255,0.14);
+      touch-action: manipulation;
     }
+    /* Video chạy trực tiếp trên GPU -> mượt 60 FPS! */
     .camera-container video {
       position: absolute;
-      width: 1px; height: 1px;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .camera-container canvas,
-    .camera-container img {
-      width: 100%; height: 100%;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
       display: block;
+    }
+    /* Canvas overlay trong suốt vẽ khung ROI & chấm đếm */
+    .camera-container canvas#overlayCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    /* Canvas ảnh chụp tĩnh (cho phép chạm thêm/xóa hạt) */
+    .camera-container canvas#snapshotCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      z-index: 4;
+      cursor: crosshair;
     }
 
     .hud-top {
@@ -231,14 +239,14 @@
       justify-content: space-between;
       align-items: center;
       pointer-events: none;
-      z-index: 3;
+      z-index: 5;
     }
     .badge {
-      background: rgba(0,0,0,0.6);
+      background: rgba(0,0,0,0.62);
       backdrop-filter: blur(6px);
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -252,10 +260,25 @@
     }
     @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
 
-    /* ---- REALTIME COUNTER BAR ---- */
+    .snap-hint {
+      position: absolute;
+      bottom: 8px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.72);
+      color: #ffd93d;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* ---- STATS ---- */
     .live-stats {
-      width: 92%;
-      max-width: 520px;
+      width: 94%;
+      max-width: 540px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
@@ -269,21 +292,21 @@
       text-align: center;
     }
     .stat-value {
-      font-size: 34px;
+      font-size: 36px;
       font-weight: 800;
       line-height: 1.1;
       color: #6bcb77;
     }
-    .stat-value.in-frame { color: #4d96ff; }
-    .stat-label { font-size: 11px; opacity: 0.65; margin-top: 2px; }
+    .stat-value.blue { color: #4d96ff; }
+    .stat-label { font-size: 11px; opacity: 0.7; margin-top: 2px; }
 
     /* ---- CONTROLS ---- */
     .controls {
       display: flex;
       gap: 8px;
       margin: 6px 0;
-      width: 92%;
-      max-width: 520px;
+      width: 94%;
+      max-width: 540px;
     }
     .btn {
       flex: 1;
@@ -293,7 +316,7 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s, opacity 0.15s;
+      transition: transform 0.12s, opacity 0.15s;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -302,17 +325,17 @@
     }
     .btn:active { transform: scale(0.96); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
     .btn-primary { background: linear-gradient(135deg, #6bcb77, #4d96ff); }
+    .btn-ai      { background: linear-gradient(135deg, #a55eea, #4d96ff); }
     .btn-record  { background: linear-gradient(135deg, #ff6b6b, #ee5a24); }
     .btn-record.recording { background: #c0392b; box-shadow: 0 0 14px rgba(255,71,87,0.6); }
-    .btn-secondary { background: rgba(255,255,255,0.12); flex: 0 0 auto; padding: 13px 14px; }
+    .btn-secondary { background: rgba(255,255,255,0.13); flex: 0 0 auto; padding: 13px 14px; }
     .btn-sm { padding: 9px 10px; font-size: 12px; border-radius: 10px; }
 
     /* ---- TUNING PANEL ---- */
     .tuning-panel {
-      width: 92%;
-      max-width: 520px;
+      width: 94%;
+      max-width: 540px;
       background: rgba(255,255,255,0.06);
       border: 1px solid rgba(255,255,255,0.1);
       border-radius: 14px;
@@ -328,21 +351,21 @@
       font-size: 12px;
     }
     .tuning-row:last-child { margin-bottom: 0; }
-    .tuning-row label { flex: 0 0 105px; opacity: 0.85; }
+    .tuning-row label { flex: 0 0 112px; opacity: 0.85; }
     .tuning-row input[type="range"] { flex: 1; accent-color: #4d96ff; }
-    .tuning-row span { width: 34px; text-align: right; font-family: monospace; opacity: 0.8; }
+    .tuning-row span { width: 38px; text-align: right; font-family: monospace; opacity: 0.85; }
     .tuning-actions {
       display: flex;
       gap: 6px;
       margin-top: 10px;
       flex-wrap: wrap;
     }
-    .tuning-actions .btn { flex: 1; min-width: 95px; }
+    .tuning-actions .btn { flex: 1; min-width: 92px; }
 
     /* ---- DOWNLOAD BANNER ---- */
     .download-bar {
-      width: 92%;
-      max-width: 520px;
+      width: 94%;
+      max-width: 540px;
       background: rgba(107,203,119,0.16);
       border: 1px solid rgba(107,203,119,0.35);
       border-radius: 12px;
@@ -363,11 +386,10 @@
       border-radius: 8px;
       font-weight: 700;
       font-size: 12px;
-      white-space: nowrap;
     }
 
     /* ---- AI LOADING & RESULT ---- */
-    .loading { display: none; text-align: center; padding: 20px; }
+    .loading { display: none; text-align: center; padding: 18px; }
     .loading.active { display: block; }
     .spinner {
       width: 34px; height: 34px;
@@ -380,8 +402,8 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .result-panel {
-      width: 92%;
-      max-width: 520px;
+      width: 94%;
+      max-width: 540px;
       background: rgba(255,255,255,0.08);
       border-radius: 16px;
       padding: 16px;
@@ -391,7 +413,7 @@
     }
     .result-panel.active { display: block; }
     .total-count {
-      font-size: 56px;
+      font-size: 54px;
       font-weight: 800;
       text-align: center;
       background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
@@ -400,7 +422,7 @@
       background-clip: text;
       line-height: 1.1;
     }
-    .total-label { text-align: center; font-size: 13px; opacity: 0.65; margin-bottom: 8px; }
+    .total-label { text-align: center; font-size: 13px; opacity: 0.7; margin-bottom: 8px; }
     .confidence {
       padding: 4px 12px;
       border-radius: 20px;
@@ -411,28 +433,9 @@
     .confidence.high   { background: rgba(107,203,119,0.2); color: #6bcb77; }
     .confidence.medium { background: rgba(255,217,61,0.2);  color: #ffd93d; }
     .confidence.low    { background: rgba(255,107,107,0.2); color: #ff6b6b; }
-    .color-breakdown {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: center;
-      margin-top: 6px;
-    }
-    .color-tag {
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      background: rgba(255,255,255,0.1);
-    }
-    .notes {
-      margin-top: 8px;
-      font-size: 11px;
-      opacity: 0.6;
-      text-align: center;
-      font-style: italic;
-    }
+    .notes { margin-top: 6px; font-size: 12px; opacity: 0.75; text-align: center; }
 
-    /* ---- API KEY & SETTINGS MODAL ---- */
+    /* ---- MODAL ---- */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -442,7 +445,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 50;
+      z-index: 60;
     }
     .modal-overlay.active { display: flex; }
     .modal {
@@ -452,18 +455,11 @@
       border: 1px solid rgba(255,255,255,0.15);
       border-radius: 18px;
       padding: 22px;
-      text-align: left;
     }
     .modal h2 { font-size: 18px; margin-bottom: 6px; text-align: center; }
-    .modal p { font-size: 12px; opacity: 0.72; margin-bottom: 14px; line-height: 1.5; text-align: center; }
+    .modal p { font-size: 12px; opacity: 0.75; margin-bottom: 14px; line-height: 1.5; text-align: center; }
     .modal a { color: #4d96ff; }
-    .modal label {
-      display: block;
-      font-size: 12px;
-      opacity: 0.8;
-      margin-bottom: 5px;
-      font-weight: 600;
-    }
+    .modal label { display: block; font-size: 12px; opacity: 0.85; margin-bottom: 5px; font-weight: 600; }
     .modal input {
       width: 100%;
       padding: 11px 12px;
@@ -477,6 +473,16 @@
       margin-bottom: 12px;
     }
     .modal-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .modal-tip {
+      background: rgba(255,217,61,0.12);
+      border: 1px solid rgba(255,217,61,0.3);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #ffd93d;
+      margin-bottom: 12px;
+    }
 
     /* ---- TOAST ---- */
     .toast {
@@ -485,18 +491,17 @@
       left: 50%;
       transform: translateX(-50%) translateY(100px);
       background: #2f3542;
-      border: 1px solid rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.18);
       color: white;
       padding: 11px 18px;
       border-radius: 12px;
       font-size: 13px;
       z-index: 100;
       transition: transform 0.25s;
-      max-width: 90%;
+      max-width: 92%;
       text-align: center;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
-
     .hidden { display: none !important; }
   </style>
 </head>
@@ -507,24 +512,23 @@
     <div class="login-card">
       <div class="login-logo">🔒</div>
       <h1>Bộ đếm kho vật tư Hunex</h1>
-      <p>Nhập mật khẩu để mở ứng dụng đếm vật tư bằng camera</p>
+      <p>Nhập mật khẩu 1 lần — thiết bị sẽ tự ghi nhớ cho lần mở sau</p>
       <div class="pass-wrap">
-        <input type="password" id="loginPassInput" placeholder="Nhập mật khẩu..." autocomplete="current-password" />
+        <input type="password" id="loginPassInput" inputmode="numeric" placeholder="Nhập mật khẩu..." autocomplete="current-password" />
         <button class="toggle-pass" type="button" onclick="togglePassVisibility()">👁️</button>
       </div>
       <div class="login-error" id="loginError"></div>
-      <button class="login-btn" id="loginBtn" onclick="attemptLogin()">Đăng nhập →</button>
+      <button class="login-btn" onclick="attemptLogin()">Đăng nhập →</button>
     </div>
   </div>
 
   <!-- ================= MAIN APP ================= -->
   <div class="app-wrap hidden" id="appWrap">
 
-    <!-- Header -->
     <div class="header">
       <div class="header-left">
         <h1>📦 Bộ đếm kho vật tư Hunex</h1>
-        <p>Quay realtime & chụp đếm vật tư</p>
+        <p>Đếm offline 0 API & đếm AI Gemini</p>
       </div>
       <div class="header-actions">
         <button class="settings-btn" onclick="openApiModal()">🔑 Cài đặt</button>
@@ -539,113 +543,142 @@
           <span class="api-usage-text" id="apiUsageText">⚡ API AI hôm nay: 0 / 250</span>
           <span class="api-usage-sub" id="apiMinuteText"> • Phút này: 0/10</span>
         </div>
-        <span class="realtime-free-tag">🎥 Realtime: 0 API</span>
+        <span class="free-tag">Offline & Quay: 0 API</span>
       </div>
       <div class="usage-progress">
         <div class="usage-progress-fill" id="apiUsageFill"></div>
       </div>
     </div>
 
-    <!-- Mode Switch -->
+    <!-- 3 Modes -->
     <div class="mode-toggle">
-      <button class="mode-btn active" id="tabRealtime" onclick="switchMode('realtime')">🎥 Quay Realtime</button>
-      <button class="mode-btn" id="tabPhoto" onclick="switchMode('photo')">📸 Chụp AI (Gemini)</button>
+      <button class="mode-btn active" id="tabOffline" onclick="switchMode('offline')">📸 Chụp Offline</button>
+      <button class="mode-btn" id="tabAI" onclick="switchMode('ai')">🤖 Chụp AI</button>
+      <button class="mode-btn" id="tabRealtime" onclick="switchMode('realtime')">🎥 Băng chuyền</button>
     </div>
 
-    <!-- Camera Viewport -->
-    <div class="camera-container">
+    <!-- Hardware-accelerated Camera Viewport -->
+    <div class="camera-container" id="cameraBox">
       <video id="video" autoplay playsinline muted></video>
-      <canvas id="displayCanvas"></canvas>
-      <img id="photoPreview" class="hidden" alt="preview" />
+      <canvas id="overlayCanvas"></canvas>
+      <canvas id="snapshotCanvas" class="hidden"></canvas>
 
       <div class="hud-top">
-        <div class="badge" id="fpsBadge">LIVE</div>
+        <div class="badge" id="statusBadge">LIVE • MƯỢT</div>
         <div class="badge hidden" id="recBadge"><span class="rec-dot"></span><span id="recTime">00:00</span></div>
+      </div>
+      <div class="snap-hint hidden" id="snapHint">👆 Chạm vào ảnh để THÊM (+1) hoặc chạm chấm để XÓA (-1)</div>
+    </div>
+
+    <!-- ============ MODE 1: CHỤP OFFLINE (0 API) ============ -->
+    <div id="offlineUI" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <div class="live-stats">
+        <div class="stat-card" style="grid-column: span 2;">
+          <div class="stat-value" id="offlineCount">0</div>
+          <div class="stat-label" id="offlineLabel">Số vật tư đếm được (Offline — 0 API)</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="offlineSnapBtn" onclick="captureOffline()">📸 Chụp & Đếm (0 API)</button>
+        <button class="btn btn-secondary hidden" id="resumeCamBtn" onclick="resumeLiveCamera()">🔄 Chụp lại</button>
+        <button class="btn btn-secondary" onclick="switchCamera()" title="Đổi camera">📷</button>
+      </div>
+
+      <div class="tuning-panel">
+        <div class="tuning-row">
+          <label>Độ tương phản</label>
+          <input type="range" id="contrastSlider" min="5" max="45" value="16" oninput="onTuningChange()" />
+          <span id="contrastVal">16</span>
+        </div>
+        <div class="tuning-row">
+          <label>Cỡ vật tư nhỏ nhất</label>
+          <input type="range" id="minAreaSlider" min="8" max="200" value="35" oninput="onTuningChange()" />
+          <span id="minAreaVal">35</span>
+        </div>
+        <div class="tuning-actions">
+          <button class="btn btn-secondary btn-sm" id="polarityBtn" onclick="togglePolarity()">⬜ Nền sáng / Vật tối</button>
+          <button class="btn btn-secondary btn-sm" id="torchBtn" onclick="toggleTorch()">🔦 Đèn Flash</button>
+        </div>
       </div>
     </div>
 
-    <!-- REALTIME MODE UI -->
-    <div id="realtimeUI" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+    <!-- ============ MODE 2: CHỤP AI (GEMINI) ============ -->
+    <div id="aiUI" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <div class="controls">
+        <button class="btn btn-ai" id="aiSnapBtn" onclick="captureWithAI()">🤖 Chụp & Đếm bằng Gemini AI</button>
+        <button class="btn btn-secondary" onclick="toggleTorch()" title="Đèn Flash">🔦</button>
+        <button class="btn btn-secondary" onclick="switchCamera()" title="Đổi camera">📷</button>
+      </div>
+    </div>
+
+    <!-- ============ MODE 3: BĂNG CHUYỀN REALTIME ============ -->
+    <div id="realtimeUI" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;">
       <div class="live-stats">
         <div class="stat-card">
           <div class="stat-value" id="passedCount">0</div>
           <div class="stat-label">Đã qua vạch đếm</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value in-frame" id="inFrameCount">0</div>
-          <div class="stat-label">Đang trong khung hình</div>
+          <div class="stat-value blue" id="inFrameCount">0</div>
+          <div class="stat-label">Trong khung đếm</div>
         </div>
       </div>
 
       <div class="controls">
         <button class="btn btn-record" id="recordBtn" onclick="toggleRecording()">⏺ Quay video</button>
-        <button class="btn btn-primary" onclick="captureWithAI()">📸 Chụp AI</button>
-        <button class="btn btn-secondary" onclick="resetCounter()" title="Reset số đếm">↺</button>
-        <button class="btn btn-secondary" onclick="switchCamera()" title="Đổi camera">🔄</button>
+        <button class="btn btn-secondary" onclick="resetConveyor()" title="Reset số đếm">↺ Reset</button>
+        <button class="btn btn-secondary" onclick="toggleSound()" id="soundBtn">🔊</button>
+        <button class="btn btn-secondary" onclick="switchCamera()" title="Đổi camera">📷</button>
       </div>
 
       <div class="download-bar" id="downloadBar">
         <span>✅ Video đã quay xong!</span>
-        <a id="downloadLink" download="orbeez-count.webm">⬇ Tải video</a>
+        <a id="downloadLink" download="hunex-count.webm">⬇ Tải video</a>
       </div>
 
-      <!-- Tuning sliders -->
       <div class="tuning-panel">
         <div class="tuning-row">
-          <label>Độ nhạy tách nền</label>
-          <input type="range" id="sensitivitySlider" min="15" max="120" value="42" oninput="updateSettings()" />
-          <span id="sensitivityVal">42</span>
-        </div>
-        <div class="tuning-row">
-          <label>Cỡ hạt tối thiểu</label>
-          <input type="range" id="minSizeSlider" min="4" max="80" value="12" oninput="updateSettings()" />
-          <span id="minSizeVal">12</span>
+          <label>Độ tương phản</label>
+          <input type="range" id="rtContrastSlider" min="5" max="45" value="18" oninput="syncRtTuning()" />
+          <span id="rtContrastVal">18</span>
         </div>
         <div class="tuning-row">
           <label>Vị trí vạch đếm</label>
-          <input type="range" id="linePosSlider" min="15" max="85" value="50" oninput="updateSettings()" />
+          <input type="range" id="linePosSlider" min="20" max="80" value="50" oninput="syncRtTuning()" />
           <span id="linePosVal">50%</span>
         </div>
-        <div class="tuning-actions">
-          <button class="btn btn-secondary btn-sm" onclick="calibrateBackground()">🎯 Lấy mẫu nền</button>
-          <button class="btn btn-secondary btn-sm" id="soundBtn" onclick="toggleSound()">🔊 Bíp: Bật</button>
-          <button class="btn btn-secondary btn-sm" id="pauseBtn" onclick="toggleTracking()">⏸ Tạm dừng</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- PHOTO AI MODE UI -->
-    <div id="photoUI" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;">
-      <div class="controls">
-        <button class="btn btn-primary" id="photoCaptureBtn" onclick="captureWithAI()">📸 Chụp & Đếm bằng AI</button>
-        <button class="btn btn-secondary" onclick="switchCamera()">🔄</button>
       </div>
     </div>
 
     <!-- AI Loading & Result -->
     <div class="loading" id="loading">
       <div class="spinner"></div>
-      <p>🧠 Gemini AI đang đếm chính xác...</p>
+      <p>🧠 Gemini AI đang đếm chính xác vật tư...</p>
     </div>
 
     <div class="result-panel" id="resultPanel">
       <div class="total-count" id="totalCount">0</div>
-      <div class="total-label">hạt Orbeez (Gemini AI)</div>
+      <div class="total-label">vật tư (Gemini AI)</div>
       <div style="text-align:center"><div class="confidence" id="confidence">—</div></div>
-      <div class="color-breakdown" id="colorBreakdown"></div>
       <div class="notes" id="notes"></div>
     </div>
   </div>
 
-  <!-- Settings & API Key Modal -->
+  <!-- Settings Modal -->
   <div class="modal-overlay" id="apiModal">
     <div class="modal">
-      <h2>⚙️ Cài đặt API & Bảo mật</h2>
+      <h2>⚙️ Cài đặt API Key</h2>
       <p>
-        Chế độ <b>Quay Realtime</b> miễn phí 0 API. <b>Chụp AI</b> cần Gemini API Key (<a href="https://aistudio.google.com/apikey" target="_blank">lấy miễn phí</a>).
+        Chế độ <b>Chụp Offline</b> và <b>Băng chuyền</b> miễn phí 0 API.<br>
+        Nhập Gemini API Key 1 lần để dùng <b>Chụp AI</b> (<a href="https://aistudio.google.com/apikey" target="_blank">lấy key</a>).
       </p>
 
-      <label>Gemini API Key</label>
+      <div class="modal-tip">
+        💡 <b>Mẹo lưu vĩnh viễn không phải nhập lại:</b> Nếu bạn mở link từ Zalo/Messenger, hãy bấm dấu <b>⋮</b> góc trên phải → chọn <b>Mở bằng Chrome / Safari</b> rồi <b>Thêm vào màn hình chính</b>. Key & đăng nhập sẽ được lưu mãi trên máy!
+      </div>
+
+      <label>Gemini API Key (tự lưu trên thiết bị này)</label>
       <input type="password" id="apiKeyInput" placeholder="Dán Gemini API Key..." autocomplete="off" />
 
       <label>Giới hạn cảnh báo API / ngày</label>
@@ -657,7 +690,7 @@
 
       <div class="modal-actions">
         <button class="btn btn-secondary" style="flex:1" onclick="closeApiModal()">Đóng</button>
-        <button class="btn btn-primary" style="flex:1" onclick="saveSettings()">Lưu</button>
+        <button class="btn btn-primary" style="flex:1" onclick="saveSettings()">Lưu vĩnh viễn</button>
       </div>
     </div>
   </div>
@@ -666,20 +699,17 @@
 
 <script>
   // ============================================================
-  // AUTH (SHA-256 Password Lock)
-  // Mật khẩu được lưu dạng mã hóa SHA-256 (không hiện chữ thường trên GitHub)
+  // AUTH (Lưu trong localStorage để chỉ cần đăng nhập 1 lần!)
   // ============================================================
   const PASSWORD_HASH = '072f178ed9c2b0ad7ee093f7c545e0db736ae38ba884a29ee2315c9c14b08465';
-  const AUTH_SESSION_KEY = 'orbeez_auth_ok';
+  const AUTH_KEY = 'hunex_auth_v1';
   let failedAttempts = 0;
   let lockUntil = 0;
 
   async function sha256Hex(text) {
     const data = new TextEncoder().encode(text);
     const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(hashBuffer))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
   function togglePassVisibility() {
@@ -691,23 +721,18 @@
     const errEl = document.getElementById('loginError');
     const now = Date.now();
     if (now < lockUntil) {
-      const waitSec = Math.ceil((lockUntil - now) / 1000);
-      errEl.textContent = `Sai quá nhiều lần. Thử lại sau ${waitSec}s.`;
+      errEl.textContent = `Sai quá nhiều lần. Thử lại sau ${Math.ceil((lockUntil - now) / 1000)}s.`;
       return;
     }
-
-    const pass = document.getElementById('loginPassInput').value;
-    if (!pass) {
-      errEl.textContent = 'Vui lòng nhập mật khẩu.';
-      return;
-    }
+    const pass = document.getElementById('loginPassInput').value.trim();
+    if (!pass) { errEl.textContent = 'Vui lòng nhập mật khẩu.'; return; }
 
     try {
       const hash = await sha256Hex(pass);
       if (hash === PASSWORD_HASH) {
         failedAttempts = 0;
         errEl.textContent = '';
-        sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+        localStorage.setItem(AUTH_KEY, PASSWORD_HASH);
         unlockApp();
       } else {
         failedAttempts++;
@@ -719,7 +744,7 @@
           errEl.textContent = `Mật khẩu không đúng (${failedAttempts}/5).`;
         }
       }
-    } catch (e) {
+    } catch {
       errEl.textContent = 'Cần truy cập qua HTTPS để xác thực.';
     }
   }
@@ -729,14 +754,11 @@
     document.getElementById('appWrap').classList.remove('hidden');
     renderApiUsage();
     startCamera();
-    if (!loopStarted) {
-      loopStarted = true;
-      requestAnimationFrame(renderLoop);
-    }
+    startOverlayLoop();
   }
 
   function logout() {
-    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    localStorage.removeItem(AUTH_KEY);
     stopRecording();
     if (video.srcObject) {
       video.srcObject.getTracks().forEach(t => t.stop());
@@ -753,35 +775,29 @@
   });
 
   // ============================================================
-  // API USAGE TRACKER (Hôm nay + 1 phút gần nhất)
+  // API USAGE TRACKER
   // ============================================================
-  const USAGE_KEY = 'orbeez_api_usage';
-  const LIMIT_KEY = 'orbeez_api_daily_limit';
+  const USAGE_KEY = 'hunex_api_usage';
+  const LIMIT_KEY = 'hunex_api_daily_limit';
+  const API_KEY_STORAGE = 'orbeez_api_key'; // Giữ nguyên key cũ để user không mất key đã lưu
   const RPM_LIMIT = 10;
 
   function getTodayStr() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
-
   function getUsageState() {
     const today = getTodayStr();
     let state = { date: today, count: 0, recentTimestamps: [] };
     try {
       const saved = JSON.parse(localStorage.getItem(USAGE_KEY) || 'null');
-      if (saved && saved.date === today) {
-        state = saved;
-      }
+      if (saved && saved.date === today) state = saved;
     } catch {}
     const oneMinAgo = Date.now() - 60000;
     state.recentTimestamps = (state.recentTimestamps || []).filter(ts => ts > oneMinAgo);
     return state;
   }
-
-  function getDailyLimit() {
-    return Number(localStorage.getItem(LIMIT_KEY)) || 250;
-  }
-
+  function getDailyLimit() { return Number(localStorage.getItem(LIMIT_KEY)) || 250; }
   function recordApiCall() {
     const state = getUsageState();
     state.count += 1;
@@ -789,81 +805,71 @@
     localStorage.setItem(USAGE_KEY, JSON.stringify(state));
     renderApiUsage();
   }
-
   function resetApiUsage() {
-    const state = { date: getTodayStr(), count: 0, recentTimestamps: [] };
-    localStorage.setItem(USAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(USAGE_KEY, JSON.stringify({ date: getTodayStr(), count: 0, recentTimestamps: [] }));
     renderApiUsage();
-    showToast('↺ Đã đặt lại bộ đếm lượt API hôm nay');
+    showToast('↺ Đã đặt lại lượt API hôm nay');
   }
-
   function renderApiUsage() {
     const state = getUsageState();
     const dailyLimit = getDailyLimit();
-    const rpmCount = state.recentTimestamps.length;
     const pct = Math.min(100, Math.round((state.count / dailyLimit) * 100));
-
     document.getElementById('apiUsageText').textContent = `⚡ API AI hôm nay: ${state.count} / ${dailyLimit}`;
-    document.getElementById('apiMinuteText').textContent = ` • Phút này: ${rpmCount}/${RPM_LIMIT}`;
-
+    document.getElementById('apiMinuteText').textContent = ` • Phút này: ${state.recentTimestamps.length}/${RPM_LIMIT}`;
     const fill = document.getElementById('apiUsageFill');
     fill.style.width = `${pct}%`;
-    if (pct >= 90) fill.style.background = '#ff4757';
-    else if (pct >= 70) fill.style.background = '#ffd93d';
-    else fill.style.background = '#6bcb77';
+    fill.style.background = pct >= 90 ? '#ff4757' : pct >= 70 ? '#ffd93d' : '#6bcb77';
   }
-
-  // Cập nhật lại bộ đếm mỗi phút để số "Phút này" tự giảm về 0
   setInterval(() => {
-    if (sessionStorage.getItem(AUTH_SESSION_KEY) === '1') renderApiUsage();
+    if (localStorage.getItem(AUTH_KEY) === PASSWORD_HASH) renderApiUsage();
   }, 10000);
 
   // ============================================================
-  // DOM & STATE
+  // CAMERA (GPU Hardware Accelerated - 60 FPS Smooth)
   // ============================================================
   const video = document.getElementById('video');
-  const displayCanvas = document.getElementById('displayCanvas');
-  const dCtx = displayCanvas.getContext('2d', { willReadFrequently: false });
-  const photoPreview = document.getElementById('photoPreview');
+  const overlayCanvas = document.getElementById('overlayCanvas');
+  const oCtx = overlayCanvas.getContext('2d');
+  const snapshotCanvas = document.getElementById('snapshotCanvas');
+  const sCtx = snapshotCanvas.getContext('2d');
 
-  const PROC_W = 240;
-  const PROC_H = 180;
-  const procCanvas = document.createElement('canvas');
-  procCanvas.width = PROC_W;
-  procCanvas.height = PROC_H;
-  const pCtx = procCanvas.getContext('2d', { willReadFrequently: true });
-
-  let apiKey = localStorage.getItem('orbeez_api_key') || '';
+  let apiKey = localStorage.getItem(API_KEY_STORAGE) || '';
   let currentFacing = 'environment';
-  let mode = 'realtime';
-  let isTracking = true;
-  let soundEnabled = true;
-  let loopStarted = false;
+  let torchOn = false;
+  let mode = 'offline'; // 'offline' | 'ai' | 'realtime'
 
-  // CV Settings
-  let sensitivity = 42;
-  let minBlobPixels = 12;
+  // Vùng đếm ROI (tỉ lệ trong khung hình: bỏ qua 12% viền ngoài để tránh nhiễu mép bàn)
+  const ROI = { x: 0.10, y: 0.10, w: 0.80, h: 0.80 };
+
+  // Tham số nhận diện Adaptive Threshold (chuyên cho hạt ô-zê kim loại rỗng ruột!)
+  let contrastOffset = 16;
+  let minBlobArea = 35;
+  let darkObjectsOnLightBg = true; // Mặc định: vật tối/bạc trên nền sáng
   let lineRatio = 0.50;
-  let bgFrame = null;
+  let soundEnabled = true;
 
-  // Tracker State
+  // Trạng thái ảnh chụp Offline (cho phép chạm thêm/xóa từng hạt)
+  let snapshotImageData = null; // Image object / canvas gốc
+  let snapshotRawCanvas = document.createElement('canvas');
+  let detectedPoints = []; // [{x, y, r}] tọa độ theo snapshotCanvas
+
+  // Trạng thái Realtime Băng chuyền
   let tracks = [];
   let nextTrackId = 1;
   let passedCount = 0;
   let lineFlashUntil = 0;
+  let overlayTimer = null;
 
-  // FPS
-  let frameCounter = 0;
-  let lastFpsTime = performance.now();
-
-  // Video Recording
+  // Recording
   let mediaRecorder = null;
   let recordedChunks = [];
   let isRecording = false;
   let recStartTime = 0;
   let recTimer = null;
+  let recCompositeCanvas = document.createElement('canvas');
+  let recCompositeCtx = recCompositeCanvas.getContext('2d');
+  let recRafId = null;
 
-  // Web Audio Beep
   let audioCtx = null;
   function playBeep() {
     if (!soundEnabled) return;
@@ -882,172 +888,368 @@
     } catch {}
   }
 
-  // ============================================================
-  // CAMERA
-  // ============================================================
   async function startCamera() {
     try {
-      if (video.srcObject) {
-        video.srcObject.getTracks().forEach(t => t.stop());
-      }
+      if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
-          facingMode: currentFacing,
+          facingMode: { ideal: currentFacing },
           width: { ideal: 1280 },
-          height: { ideal: 960 }
+          height: { ideal: 960 },
+          frameRate: { ideal: 30 }
         },
         audio: false
       });
       video.srcObject = stream;
       await video.play();
-      displayCanvas.width = video.videoWidth || 640;
-      displayCanvas.height = video.videoHeight || 480;
-      bgFrame = null;
+      torchOn = false;
+      syncOverlaySize();
     } catch (err) {
       showToast('Không mở được camera: ' + err.message);
     }
   }
 
+  function syncOverlaySize() {
+    const rect = document.getElementById('cameraBox').getBoundingClientRect();
+    overlayCanvas.width = Math.round(rect.width * (window.devicePixelRatio || 1));
+    overlayCanvas.height = Math.round(rect.height * (window.devicePixelRatio || 1));
+  }
+  window.addEventListener('resize', syncOverlaySize);
+
   function switchCamera() {
     currentFacing = currentFacing === 'environment' ? 'user' : 'environment';
+    resumeLiveCamera();
     startCamera();
   }
 
-  // ============================================================
-  // REALTIME CV LOOP (Blob Detection + Centroid Tracking)
-  // ============================================================
-  function calibrateBackground() {
-    if (!video.videoWidth) return;
-    pCtx.drawImage(video, 0, 0, PROC_W, PROC_H);
-    bgFrame = new Uint8ClampedArray(pCtx.getImageData(0, 0, PROC_W, PROC_H).data);
-    tracks = [];
-    showToast('🎯 Đã lấy mẫu nền! Bây giờ thả hạt chạy qua.');
+  async function toggleTorch() {
+    try {
+      const track = video.srcObject?.getVideoTracks?.()[0];
+      if (!track) return;
+      const caps = track.getCapabilities ? track.getCapabilities() : {};
+      if (!caps.torch) {
+        showToast('Thiết bị/trình duyệt không hỗ trợ bật đèn Flash');
+        return;
+      }
+      torchOn = !torchOn;
+      await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+      document.getElementById('torchBtn').textContent = torchOn ? '🔦 Flash: Bật' : '🔦 Đèn Flash';
+    } catch {
+      showToast('Không thể bật đèn Flash trên máy này');
+    }
   }
 
-  function detectBlobs() {
-    pCtx.drawImage(video, 0, 0, PROC_W, PROC_H);
-    const imgData = pCtx.getImageData(0, 0, PROC_W, PROC_H).data;
-    const totalPixels = PROC_W * PROC_H;
-    const mask = new Uint8Array(totalPixels);
+  // ============================================================
+  // THUẬT TOÁN CHUYÊN DỤNG CHO HẠT Ô-ZÊ (Integral Image Adaptive Threshold + Dilation)
+  // Khử hoàn toàn bóng đổ & ánh sáng không đều, lấp lỗ rỗng của hạt ô-zê!
+  // ============================================================
+  function detectEyelets(sourceCanvas, procW, procH, contrast, minArea, isDarkObj, useRoi) {
+    const tmp = document.createElement('canvas');
+    tmp.width = procW;
+    tmp.height = procH;
+    const tCtx = tmp.getContext('2d', { willReadFrequently: true });
+    tCtx.drawImage(sourceCanvas, 0, 0, procW, procH);
+    const data = tCtx.getImageData(0, 0, procW, procH).data;
 
-    let avgR = 0, avgG = 0, avgB = 0;
-    if (!bgFrame) {
-      let samples = 0;
-      for (let i = 0; i < imgData.length; i += 32) {
-        avgR += imgData[i];
-        avgG += imgData[i + 1];
-        avgB += imgData[i + 2];
-        samples++;
+    const total = procW * procH;
+    const gray = new Uint8Array(total);
+    for (let i = 0; i < total; i++) {
+      const idx = i * 4;
+      gray[i] = (data[idx] * 77 + data[idx + 1] * 150 + data[idx + 2] * 29) >> 8;
+    }
+
+    // 1. Integral Image (Summed Area Table) -> tính trung bình cục bộ O(1)!
+    const stride = procW + 1;
+    const integral = new Int32Array(stride * (procH + 1));
+    for (let y = 1; y <= procH; y++) {
+      let rowSum = 0;
+      const gRow = (y - 1) * procW;
+      const iRow = y * stride;
+      const iPrev = (y - 1) * stride;
+      for (let x = 1; x <= procW; x++) {
+        rowSum += gray[gRow + x - 1];
+        integral[iRow + x] = integral[iPrev + x] + rowSum;
       }
-      avgR /= samples;
-      avgG /= samples;
-      avgB /= samples;
     }
 
-    const thresh = sensitivity * 1.8;
-    for (let p = 0; p < totalPixels; p++) {
-      const idx = p * 4;
-      const br = bgFrame ? bgFrame[idx] : avgR;
-      const bg = bgFrame ? bgFrame[idx + 1] : avgG;
-      const bb = bgFrame ? bgFrame[idx + 2] : avgB;
-      const diff = Math.abs(imgData[idx] - br) + Math.abs(imgData[idx + 1] - bg) + Math.abs(imgData[idx + 2] - bb);
-      if (diff > thresh) mask[p] = 1;
+    // 2. Local Adaptive Threshold trong vùng ROI
+    const x0 = useRoi ? Math.floor(procW * ROI.x) : 2;
+    const y0 = useRoi ? Math.floor(procH * ROI.y) : 2;
+    const x1 = useRoi ? Math.floor(procW * (ROI.x + ROI.w)) : procW - 2;
+    const y1 = useRoi ? Math.floor(procH * (ROI.y + ROI.h)) : procH - 2;
+
+    const rad = Math.max(8, Math.floor(procW / 24));
+    const mask = new Uint8Array(total);
+
+    for (let y = y0; y < y1; y++) {
+      const top = Math.max(0, y - rad);
+      const bot = Math.min(procH, y + rad + 1);
+      for (let x = x0; x < x1; x++) {
+        const left = Math.max(0, x - rad);
+        const right = Math.min(procW, x + rad + 1);
+        const area = (bot - top) * (right - left);
+        const sum = integral[bot * stride + right] - integral[top * stride + right]
+                  - integral[bot * stride + left]  + integral[top * stride + left];
+        const localMean = sum / area;
+        const val = gray[y * procW + x];
+
+        if (isDarkObj ? (val < localMean - contrast) : (val > localMean + contrast)) {
+          mask[y * procW + x] = 1;
+        }
+      }
     }
 
-    const visited = new Uint8Array(totalPixels);
+    // 3. Morphological Dilation nhẹ (1px) để nối liền viền kim loại rỗng của hạt ô-zê
+    const closed = new Uint8Array(total);
+    for (let y = y0 + 1; y < y1 - 1; y++) {
+      const row = y * procW;
+      for (let x = x0 + 1; x < x1 - 1; x++) {
+        const p = row + x;
+        if (mask[p] || mask[p - 1] || mask[p + 1] || mask[p - procW] || mask[p + procW]) {
+          closed[p] = 1;
+        }
+      }
+    }
+
+    // 4. Connected Components (BFS)
+    const visited = new Uint8Array(total);
+    const queue = new Int32Array(total);
     const blobs = [];
-    const queue = new Int32Array(totalPixels);
-    const maxBlobPixels = Math.floor(totalPixels * 0.12);
+    const maxArea = Math.floor(total * 0.08);
 
-    for (let p = 0; p < totalPixels; p++) {
-      if (!mask[p] || visited[p]) continue;
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        const p = y * procW + x;
+        if (!closed[p] || visited[p]) continue;
 
-      let head = 0, tail = 0;
-      queue[tail++] = p;
-      visited[p] = 1;
+        let head = 0, tail = 0;
+        queue[tail++] = p;
+        visited[p] = 1;
+        let count = 0, sumX = 0, sumY = 0;
+        let minX = procW, maxX = 0, minY = procH, maxY = 0;
 
-      let count = 0, sumX = 0, sumY = 0;
-      let minX = PROC_W, maxX = 0, minY = PROC_H, maxY = 0;
+        while (head < tail) {
+          const cur = queue[head++];
+          const cx = cur % procW;
+          const cy = (cur / procW) | 0;
+          count++;
+          sumX += cx;
+          sumY += cy;
+          if (cx < minX) minX = cx;
+          if (cx > maxX) maxX = cx;
+          if (cy < minY) minY = cy;
+          if (cy > maxY) maxY = cy;
 
-      while (head < tail) {
-        const cur = queue[head++];
-        const cx = cur % PROC_W;
-        const cy = (cur / PROC_W) | 0;
-
-        count++;
-        sumX += cx;
-        sumY += cy;
-        if (cx < minX) minX = cx;
-        if (cx > maxX) maxX = cx;
-        if (cy < minY) minY = cy;
-        if (cy > maxY) maxY = cy;
-
-        if (cx > 0) {
-          const n = cur - 1;
-          if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; }
+          if (cx > x0) { const n = cur - 1; if (closed[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+          if (cx < x1 - 1) { const n = cur + 1; if (closed[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+          if (cy > y0) { const n = cur - procW; if (closed[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+          if (cy < y1 - 1) { const n = cur + procW; if (closed[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; } }
         }
-        if (cx < PROC_W - 1) {
-          const n = cur + 1;
-          if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; }
-        }
-        if (cy > 0) {
-          const n = cur - PROC_W;
-          if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; }
-        }
-        if (cy < PROC_H - 1) {
-          const n = cur + PROC_W;
-          if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; }
-        }
-      }
 
-      if (count >= minBlobPixels && count <= maxBlobPixels) {
-        const bw = maxX - minX + 1;
-        const bh = maxY - minY + 1;
-        const aspect = bw / bh;
-        if (aspect > 0.25 && aspect < 4.0) {
-          blobs.push({
-            x: sumX / count,
-            y: sumY / count,
-            r: Math.max(4, Math.sqrt(count / Math.PI) * 1.15)
-          });
+        if (count >= minArea && count <= maxArea) {
+          const bw = maxX - minX + 1;
+          const bh = maxY - minY + 1;
+          const aspect = bw / bh;
+          // Hạt ô-zê có hình chữ nhật bo góc (tỉ lệ cạnh từ 0.2 đến 5.0)
+          if (aspect >= 0.18 && aspect <= 5.5) {
+            blobs.push({
+              nx: (sumX / count) / procW,
+              ny: (sumY / count) / procH,
+              nr: Math.max(0.015, Math.sqrt(count / Math.PI) / procW)
+            });
+          }
         }
       }
     }
-
     return blobs;
   }
 
-  function updateTracker(blobs) {
-    const lineY = PROC_H * lineRatio;
-    const maxDist = 28;
-    const matchedBlobIndices = new Set();
+  // ============================================================
+  // MODE 1: CHỤP & ĐẾM OFFLINE (0 API + CHẠM SỬA TRỰC TIẾP)
+  // ============================================================
+  function captureOffline() {
+    if (!video.videoWidth) { showToast('Camera chưa sẵn sàng'); return; }
 
-    for (const tr of tracks) {
-      let bestIdx = -1;
-      let bestDist = maxDist;
-      for (let i = 0; i < blobs.length; i++) {
-        if (matchedBlobIndices.has(i)) continue;
-        const dx = blobs[i].x - tr.x;
-        const dy = blobs[i].y - tr.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = i;
+    snapshotRawCanvas.width = video.videoWidth;
+    snapshotRawCanvas.height = video.videoHeight;
+    snapshotRawCanvas.getContext('2d').drawImage(video, 0, 0);
+
+    snapshotCanvas.width = video.videoWidth;
+    snapshotCanvas.height = video.videoHeight;
+    snapshotCanvas.classList.remove('hidden');
+    document.getElementById('snapHint').classList.remove('hidden');
+    document.getElementById('resumeCamBtn').classList.remove('hidden');
+    document.getElementById('offlineSnapBtn').textContent = '🔄 Đếm lại ảnh này';
+    document.getElementById('statusBadge').textContent = 'ẢNH TĨNH • 0 API';
+
+    runOfflineDetection();
+  }
+
+  function runOfflineDetection() {
+    if (snapshotCanvas.classList.contains('hidden')) return;
+    const blobs = detectEyelets(snapshotRawCanvas, 400, 300, contrastOffset, minBlobArea, darkObjectsOnLightBg, true);
+    detectedPoints = blobs.map(b => ({
+      x: b.nx * snapshotCanvas.width,
+      y: b.ny * snapshotCanvas.height,
+      r: Math.max(14, b.nr * snapshotCanvas.width)
+    }));
+    redrawSnapshot();
+  }
+
+  function redrawSnapshot() {
+    const W = snapshotCanvas.width;
+    const H = snapshotCanvas.height;
+    sCtx.drawImage(snapshotRawCanvas, 0, 0, W, H);
+
+    // Vẽ khung vùng đếm ROI
+    sCtx.save();
+    sCtx.strokeStyle = 'rgba(77, 150, 255, 0.85)';
+    sCtx.lineWidth = Math.max(3, W * 0.004);
+    sCtx.setLineDash([12, 8]);
+    sCtx.strokeRect(W * ROI.x, H * ROI.y, W * ROI.w, H * ROI.h);
+    sCtx.setLineDash([]);
+
+    // Vẽ chấm đánh số từng vật tư
+    const dotR = Math.max(12, Math.round(W * 0.017));
+    detectedPoints.forEach((pt, idx) => {
+      sCtx.beginPath();
+      sCtx.arc(pt.x, pt.y, dotR, 0, Math.PI * 2);
+      sCtx.fillStyle = 'rgba(46, 213, 115, 0.85)';
+      sCtx.fill();
+      sCtx.lineWidth = 2.5;
+      sCtx.strokeStyle = '#ffffff';
+      sCtx.stroke();
+
+      sCtx.fillStyle = '#0f0c29';
+      sCtx.font = `bold ${Math.round(dotR * 1.05)}px sans-serif`;
+      sCtx.textAlign = 'center';
+      sCtx.textBaseline = 'middle';
+      sCtx.fillText(String(idx + 1), pt.x, pt.y + 1);
+    });
+    sCtx.restore();
+
+    document.getElementById('offlineCount').textContent = detectedPoints.length;
+    document.getElementById('offlineLabel').textContent = `Đã đếm ${detectedPoints.length} vật tư (Chạm ảnh để thêm/bớt)`;
+  }
+
+  // Chạm lên ảnh đã chụp để THÊM (+1) hoặc XÓA (-1)
+  snapshotCanvas.addEventListener('click', e => {
+    const rect = snapshotCanvas.getBoundingClientRect();
+    const scaleX = snapshotCanvas.width / rect.width;
+    const scaleY = snapshotCanvas.height / rect.height;
+    const clickX = (e.clientX - rect.left) * scaleX;
+    const clickY = (e.clientY - rect.top) * scaleY;
+
+    const hitDist = Math.max(24, snapshotCanvas.width * 0.032);
+    const hitIdx = detectedPoints.findIndex(pt => Math.hypot(pt.x - clickX, pt.y - clickY) <= hitDist);
+
+    if (hitIdx !== -1) {
+      detectedPoints.splice(hitIdx, 1);
+    } else {
+      detectedPoints.push({ x: clickX, y: clickY, r: 16 });
+    }
+    redrawSnapshot();
+  });
+
+  function resumeLiveCamera() {
+    snapshotCanvas.classList.add('hidden');
+    document.getElementById('snapHint').classList.add('hidden');
+    document.getElementById('resumeCamBtn').classList.add('hidden');
+    document.getElementById('offlineSnapBtn').textContent = '📸 Chụp & Đếm (0 API)';
+    document.getElementById('statusBadge').textContent = 'LIVE • MƯỢT';
+  }
+
+  function onTuningChange() {
+    contrastOffset = Number(document.getElementById('contrastSlider').value);
+    minBlobArea = Number(document.getElementById('minAreaSlider').value);
+    document.getElementById('contrastVal').textContent = contrastOffset;
+    document.getElementById('minAreaVal').textContent = minBlobArea;
+    // Cập nhật lại ngay trên ảnh tĩnh nếu đang xem ảnh chụp!
+    if (!snapshotCanvas.classList.contains('hidden')) {
+      runOfflineDetection();
+    }
+  }
+
+  function togglePolarity() {
+    darkObjectsOnLightBg = !darkObjectsOnLightBg;
+    document.getElementById('polarityBtn').textContent = darkObjectsOnLightBg
+      ? '⬜ Nền sáng / Vật tối'
+      : '⬛ Nền tối / Vật sáng';
+    if (!snapshotCanvas.classList.contains('hidden')) runOfflineDetection();
+  }
+
+  // ============================================================
+  // OVERLAY LOOP (Chạy nhẹ 12 lần/giây -> Video luôn giữ 60 FPS mượt!)
+  // ============================================================
+  function startOverlayLoop() {
+    if (overlayTimer) clearInterval(overlayTimer);
+    overlayTimer = setInterval(() => {
+      if (!video.videoWidth || !snapshotCanvas.classList.contains('hidden')) return;
+      const W = overlayCanvas.width;
+      const H = overlayCanvas.height;
+      oCtx.clearRect(0, 0, W, H);
+
+      // Luôn vẽ khung vùng đếm ROI để user căn vật tư vào giữa
+      oCtx.save();
+      oCtx.strokeStyle = 'rgba(77, 150, 255, 0.75)';
+      oCtx.lineWidth = Math.max(2, W * 0.004);
+      oCtx.setLineDash([10, 6]);
+      oCtx.strokeRect(W * ROI.x, H * ROI.y, W * ROI.w, H * ROI.h);
+      oCtx.setLineDash([]);
+
+      if (mode === 'realtime') {
+        const blobs = detectEyelets(video, 240, 180, contrastOffset, Math.max(8, Math.round(minBlobArea * 0.35)), darkObjectsOnLightBg, true);
+        updateConveyorTracker(blobs);
+        document.getElementById('inFrameCount').textContent = blobs.length;
+
+        const lineY = H * lineRatio;
+        const isFlash = performance.now() < lineFlashUntil;
+        oCtx.strokeStyle = isFlash ? '#2ed573' : 'rgba(255, 71, 87, 0.9)';
+        oCtx.lineWidth = isFlash ? 5 : 3;
+        oCtx.beginPath();
+        oCtx.moveTo(W * ROI.x, lineY);
+        oCtx.lineTo(W * (ROI.x + ROI.w), lineY);
+        oCtx.stroke();
+
+        for (const tr of tracks) {
+          if (tr.missed > 0) continue;
+          const cx = tr.nx * W;
+          const cy = tr.ny * H;
+          const r = Math.max(10, tr.nr * W);
+          oCtx.strokeStyle = tr.counted ? '#2ed573' : '#ffd93d';
+          oCtx.lineWidth = 2.5;
+          oCtx.beginPath();
+          oCtx.arc(cx, cy, r, 0, Math.PI * 2);
+          oCtx.stroke();
         }
       }
+      oCtx.restore();
+    }, 85); // ~12 Hz cho CV, trong khi <video> vẫn chạy 60 FPS GPU mượt tuyệt đối!
+  }
 
+  function updateConveyorTracker(blobs) {
+    const maxDist = 0.11;
+    const matched = new Set();
+
+    for (const tr of tracks) {
+      let bestIdx = -1, bestDist = maxDist;
+      for (let i = 0; i < blobs.length; i++) {
+        if (matched.has(i)) continue;
+        const d = Math.hypot(blobs[i].nx - tr.nx, blobs[i].ny - tr.ny);
+        if (d < bestDist) { bestDist = d; bestIdx = i; }
+      }
       if (bestIdx !== -1) {
-        matchedBlobIndices.add(bestIdx);
+        matched.add(bestIdx);
         const b = blobs[bestIdx];
-        tr.prevY = tr.y;
-        tr.x = b.x;
-        tr.y = b.y;
-        tr.r = b.r;
+        tr.prevNy = tr.ny;
+        tr.nx = b.nx;
+        tr.ny = b.ny;
+        tr.nr = b.nr;
         tr.missed = 0;
 
         if (!tr.counted) {
-          const crossedDown = tr.prevY < lineY && tr.y >= lineY;
-          const crossedUp = tr.prevY > lineY && tr.y <= lineY;
+          const crossedDown = tr.prevNy < lineRatio && tr.ny >= lineRatio;
+          const crossedUp = tr.prevNy > lineRatio && tr.ny <= lineRatio;
           if (crossedDown || crossedUp) {
             tr.counted = true;
             passedCount++;
@@ -1061,154 +1263,98 @@
       }
     }
 
-    tracks = tracks.filter(t => t.missed <= 5);
-
+    tracks = tracks.filter(t => t.missed <= 4);
     for (let i = 0; i < blobs.length; i++) {
-      if (!matchedBlobIndices.has(i)) {
-        tracks.push({
-          id: nextTrackId++,
-          x: blobs[i].x,
-          y: blobs[i].y,
-          prevY: blobs[i].y,
-          r: blobs[i].r,
-          missed: 0,
-          counted: false
-        });
+      if (!matched.has(i)) {
+        tracks.push({ id: nextTrackId++, nx: blobs[i].nx, ny: blobs[i].ny, prevNy: blobs[i].ny, nr: blobs[i].nr, missed: 0, counted: false });
       }
     }
   }
 
-  function renderLoop() {
-    requestAnimationFrame(renderLoop);
-    if (!video.videoWidth || photoPreview.classList.contains('hidden') === false) return;
+  function syncRtTuning() {
+    contrastOffset = Number(document.getElementById('rtContrastSlider').value);
+    const pos = Number(document.getElementById('linePosSlider').value);
+    lineRatio = pos / 100;
+    document.getElementById('rtContrastVal').textContent = contrastOffset;
+    document.getElementById('linePosVal').textContent = pos + '%';
+    document.getElementById('contrastSlider').value = contrastOffset;
+    document.getElementById('contrastVal').textContent = contrastOffset;
+  }
 
-    if (displayCanvas.width !== video.videoWidth) {
-      displayCanvas.width = video.videoWidth;
-      displayCanvas.height = video.videoHeight;
-    }
+  function resetConveyor() {
+    passedCount = 0;
+    tracks = [];
+    document.getElementById('passedCount').textContent = '0';
+    showToast('↺ Đã reset bộ đếm về 0');
+  }
 
-    const W = displayCanvas.width;
-    const H = displayCanvas.height;
-    dCtx.drawImage(video, 0, 0, W, H);
-
-    if (mode === 'realtime') {
-      if (isTracking) {
-        const blobs = detectBlobs();
-        updateTracker(blobs);
-        document.getElementById('inFrameCount').textContent = blobs.length;
-      }
-
-      const scaleX = W / PROC_W;
-      const scaleY = H / PROC_H;
-      const lineY = H * lineRatio;
-
-      const isFlash = performance.now() < lineFlashUntil;
-      dCtx.save();
-      dCtx.strokeStyle = isFlash ? '#2ed573' : 'rgba(255, 71, 87, 0.9)';
-      dCtx.lineWidth = isFlash ? 5 : 3;
-      dCtx.setLineDash([10, 6]);
-      dCtx.beginPath();
-      dCtx.moveTo(0, lineY);
-      dCtx.lineTo(W, lineY);
-      dCtx.stroke();
-      dCtx.setLineDash([]);
-
-      for (const tr of tracks) {
-        if (tr.missed > 0) continue;
-        const cx = tr.x * scaleX;
-        const cy = tr.y * scaleY;
-        const r = tr.r * scaleX;
-
-        dCtx.strokeStyle = tr.counted ? '#2ed573' : '#4d96ff';
-        dCtx.lineWidth = 3;
-        dCtx.beginPath();
-        dCtx.arc(cx, cy, r, 0, Math.PI * 2);
-        dCtx.stroke();
-
-        dCtx.fillStyle = tr.counted ? '#2ed573' : '#ffd93d';
-        dCtx.font = `bold ${Math.max(12, Math.round(W * 0.022))}px sans-serif`;
-        dCtx.fillText(`#${tr.id}`, cx - r * 0.5, cy - r - 4);
-      }
-
-      if (isRecording) {
-        dCtx.fillStyle = 'rgba(0,0,0,0.65)';
-        dCtx.fillRect(14, H - 64, 210, 48);
-        dCtx.fillStyle = '#6bcb77';
-        dCtx.font = 'bold 28px sans-serif';
-        dCtx.fillText(`COUNT: ${passedCount}`, 26, H - 30);
-      }
-      dCtx.restore();
-    }
-
-    frameCounter++;
-    const now = performance.now();
-    if (now - lastFpsTime >= 1000) {
-      document.getElementById('fpsBadge').textContent = `LIVE • ${frameCounter} FPS`;
-      frameCounter = 0;
-      lastFpsTime = now;
-    }
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
   }
 
   // ============================================================
-  // VIDEO RECORDING
+  // VIDEO RECORDING (Chỉ composite khi đang quay)
   // ============================================================
-  function toggleRecording() {
-    if (isRecording) stopRecording();
-    else startRecording();
-  }
+  function toggleRecording() { isRecording ? stopRecording() : startRecording(); }
 
   function startRecording() {
+    if (!video.videoWidth) return;
     try {
-      const stream = displayCanvas.captureStream(30);
-      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-        ? 'video/webm;codecs=vp9'
-        : MediaRecorder.isTypeSupported('video/webm')
-          ? 'video/webm'
-          : 'video/mp4';
+      recCompositeCanvas.width = 640;
+      recCompositeCanvas.height = Math.round(640 * (video.videoHeight / video.videoWidth));
 
+      const drawRecFrame = () => {
+        if (!isRecording) return;
+        recCompositeCtx.drawImage(video, 0, 0, recCompositeCanvas.width, recCompositeCanvas.height);
+        recCompositeCtx.drawImage(overlayCanvas, 0, 0, recCompositeCanvas.width, recCompositeCanvas.height);
+        recCompositeCtx.fillStyle = 'rgba(0,0,0,0.65)';
+        recCompositeCtx.fillRect(12, recCompositeCanvas.height - 52, 180, 40);
+        recCompositeCtx.fillStyle = '#6bcb77';
+        recCompositeCtx.font = 'bold 24px sans-serif';
+        recCompositeCtx.fillText(`COUNT: ${passedCount}`, 22, recCompositeCanvas.height - 24);
+        recRafId = requestAnimationFrame(drawRecFrame);
+      };
+
+      const stream = recCompositeCanvas.captureStream(25);
+      const mimeType = MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4';
       recordedChunks = [];
       mediaRecorder = new MediaRecorder(stream, { mimeType });
-      mediaRecorder.ondataavailable = e => {
-        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-      };
+      mediaRecorder.ondataavailable = e => { if (e.data?.size) recordedChunks.push(e.data); };
       mediaRecorder.onstop = () => {
         const blob = new Blob(recordedChunks, { type: mimeType });
-        const url = URL.createObjectURL(blob);
         const link = document.getElementById('downloadLink');
-        link.href = url;
-        link.download = `orbeez-${passedCount}hat-${Date.now()}.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
+        link.href = URL.createObjectURL(blob);
+        link.download = `hunex-${passedCount}-${Date.now()}.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
         document.getElementById('downloadBar').classList.add('active');
-        showToast('🎥 Đã lưu video! Bấm nút Tải video để lưu về máy.');
+        showToast('🎥 Đã quay xong! Bấm Tải video để lưu.');
       };
 
-      mediaRecorder.start(250);
       isRecording = true;
+      drawRecFrame();
+      mediaRecorder.start(250);
       recStartTime = Date.now();
       document.getElementById('recBadge').classList.remove('hidden');
       document.getElementById('downloadBar').classList.remove('active');
-
       const btn = document.getElementById('recordBtn');
       btn.textContent = '⏹ Dừng quay';
       btn.classList.add('recording');
 
       recTimer = setInterval(() => {
         const sec = Math.floor((Date.now() - recStartTime) / 1000);
-        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
-        const ss = String(sec % 60).padStart(2, '0');
-        document.getElementById('recTime').textContent = `${mm}:${ss}`;
+        document.getElementById('recTime').textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
       }, 500);
     } catch (err) {
-      showToast('Trình duyệt không hỗ trợ quay video: ' + err.message);
+      showToast('Không thể quay video: ' + err.message);
     }
   }
 
   function stopRecording() {
     if (!isRecording) return;
     isRecording = false;
+    cancelAnimationFrame(recRafId);
     clearInterval(recTimer);
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-      mediaRecorder.stop();
-    }
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
     document.getElementById('recBadge').classList.add('hidden');
     const btn = document.getElementById('recordBtn');
     btn.textContent = '⏺ Quay video';
@@ -1216,23 +1362,22 @@
   }
 
   // ============================================================
-  // CAPTURE & COUNT WITH GEMINI AI
+  // MODE 2: CHỤP AI (GEMINI — Chuyên cho hạt ô-zê / vật tư kho)
   // ============================================================
   async function captureWithAI() {
     if (!apiKey) {
       openApiModal();
-      showToast('Nhập Gemini API Key để dùng tính năng Chụp AI');
+      showToast('Nhập Gemini API Key 1 lần để dùng Chụp AI');
       return;
     }
-
     const usage = getUsageState();
     const dailyLimit = getDailyLimit();
     if (usage.recentTimestamps.length >= RPM_LIMIT) {
-      showToast(`⚠️ Đã đạt ${RPM_LIMIT} lượt/phút. Đợi vài giây để tránh bị Google khóa tạm!`);
+      showToast(`⚠️ Đã đạt ${RPM_LIMIT} lượt/phút. Đợi vài giây!`);
       return;
     }
     if (usage.count >= dailyLimit) {
-      showToast(`⚠️ Đã đạt ngưỡng cảnh báo ${dailyLimit} lượt hôm nay! Dùng Quay Realtime (0 API) hoặc tăng giới hạn trong Cài đặt.`);
+      showToast(`⚠️ Đã đạt ngưỡng ${dailyLimit} lượt hôm nay! Dùng Chụp Offline (0 API).`);
       return;
     }
 
@@ -1241,31 +1386,32 @@
     snap.height = video.videoHeight;
     snap.getContext('2d').drawImage(video, 0, 0);
 
-    const dataUrl = snap.toDataURL('image/jpeg', 0.88);
-    const base64 = dataUrl.split(',')[1];
+    // Hiển thị ảnh vừa chụp
+    snapshotCanvas.width = snap.width;
+    snapshotCanvas.height = snap.height;
+    sCtx.drawImage(snap, 0, 0);
+    snapshotCanvas.classList.remove('hidden');
 
-    photoPreview.src = dataUrl;
-    photoPreview.classList.remove('hidden');
-    displayCanvas.classList.add('hidden');
-
+    const base64 = snap.toDataURL('image/jpeg', 0.9).split(',')[1];
     document.getElementById('loading').classList.add('active');
     document.getElementById('resultPanel').classList.remove('active');
 
     recordApiCall();
-
     try {
       const result = await callGemini(base64);
-      showResult(result);
+      document.getElementById('resultPanel').classList.add('active');
+      document.getElementById('totalCount').textContent = result.total ?? '?';
+      const conf = document.getElementById('confidence');
+      const labels = { high: '✅ Độ tin cậy cao', medium: '⚠️ Trung bình', low: '❓ Thấp' };
+      conf.textContent = labels[result.confidence] || result.confidence;
+      conf.className = 'confidence ' + (result.confidence || 'medium');
+      document.getElementById('notes').textContent = result.notes || '';
     } catch (err) {
       showToast(err.message);
     }
 
     document.getElementById('loading').classList.remove('active');
-
-    setTimeout(() => {
-      photoPreview.classList.add('hidden');
-      displayCanvas.classList.remove('hidden');
-    }, 3000);
+    setTimeout(() => snapshotCanvas.classList.add('hidden'), 3500);
   }
 
   async function callGemini(base64Image) {
@@ -1275,11 +1421,15 @@
         parts: [
           { inline_data: { mime_type: "image/jpeg", data: base64Image } },
           {
-            text: `You are a precision counting assistant for small round beads (Orbeez / water beads).
-Count the EXACT number of individual beads visible in this image.
-Group by color if possible.
+            text: `You are an industrial warehouse inventory counter.
+TASK: Count the EXACT number of small hardware parts / metal eyelets (hạt ô-zê, khoen kim loại, linh kiện nhỏ) placed in the center area of the table.
+RULES:
+1. Ignore rulers, calculators, desk edges, plastic bags, or background clutter.
+2. Count EVERY single individual metal eyelet / part carefully, even if touching each other.
+3. Double-check your count before responding.
+
 RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
-{"total": <number>, "confidence": "<high|medium|low>", "by_color": {"<color>": <count>}, "notes": "<short Vietnamese note>"}`
+{"total": <number>, "confidence": "<high|medium|low>", "notes": "<short Vietnamese observation>"}`
           }
         ]
       }],
@@ -1294,48 +1444,16 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      if (res.status === 429) {
-        throw new Error('⚠️ Hết lượt gọi API miễn phí (429). Đợi 1 phút hoặc dùng Quay Realtime (0 API).');
-      }
-      if (res.status === 403 || res.status === 401) {
-        throw new Error('API Key không hợp lệ. Bấm 🔑 Cài đặt để nhập lại.');
-      }
+      if (res.status === 429) throw new Error('⚠️ Hết lượt API miễn phí (429). Đợi 1 phút hoặc dùng Chụp Offline (0 API).');
+      if (res.status === 403 || res.status === 401) throw new Error('API Key không hợp lệ. Bấm 🔑 Cài đặt để kiểm tra.');
       throw new Error(err.error?.message || `Lỗi API (${res.status})`);
     }
 
     const data = await res.json();
     let jsonStr = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
-    const fenceMatch = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (fenceMatch) jsonStr = fenceMatch[1].trim();
-
-    try { return JSON.parse(jsonStr); }
-    catch {
-      const m = jsonStr.match(/\{[\s\S]*\}/);
-      if (m) return JSON.parse(m[0]);
-      throw new Error('Không đọc được kết quả AI. Thử chụp lại.');
-    }
-  }
-
-  function showResult(data) {
-    document.getElementById('resultPanel').classList.add('active');
-    document.getElementById('totalCount').textContent = data.total ?? '?';
-
-    const conf = document.getElementById('confidence');
-    const labels = { high: '✅ Độ tin cậy cao', medium: '⚠️ Trung bình', low: '❓ Thấp' };
-    conf.textContent = labels[data.confidence] || data.confidence;
-    conf.className = 'confidence ' + (data.confidence || 'medium');
-
-    const breakdown = document.getElementById('colorBreakdown');
-    breakdown.innerHTML = '';
-    if (data.by_color) {
-      for (const [color, count] of Object.entries(data.by_color)) {
-        const tag = document.createElement('span');
-        tag.className = 'color-tag';
-        tag.textContent = `${color}: ${count}`;
-        breakdown.appendChild(tag);
-      }
-    }
-    document.getElementById('notes').textContent = data.notes || '';
+    const m = jsonStr.match(/\{[\s\S]*\}/);
+    if (m) return JSON.parse(m[0]);
+    throw new Error('Không đọc được kết quả AI. Thử chụp lại.');
   }
 
   // ============================================================
@@ -1343,39 +1461,15 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
   // ============================================================
   function switchMode(m) {
     mode = m;
+    document.getElementById('tabOffline').classList.toggle('active', m === 'offline');
+    document.getElementById('tabAI').classList.toggle('active', m === 'ai');
     document.getElementById('tabRealtime').classList.toggle('active', m === 'realtime');
-    document.getElementById('tabPhoto').classList.toggle('active', m === 'photo');
+    document.getElementById('offlineUI').classList.toggle('hidden', m !== 'offline');
+    document.getElementById('aiUI').classList.toggle('hidden', m !== 'ai');
     document.getElementById('realtimeUI').classList.toggle('hidden', m !== 'realtime');
-    document.getElementById('photoUI').classList.toggle('hidden', m !== 'photo');
+    document.getElementById('resultPanel').classList.remove('active');
+    resumeLiveCamera();
     if (m !== 'realtime') stopRecording();
-  }
-
-  function updateSettings() {
-    sensitivity = Number(document.getElementById('sensitivitySlider').value);
-    minBlobPixels = Number(document.getElementById('minSizeSlider').value);
-    const pos = Number(document.getElementById('linePosSlider').value);
-    lineRatio = pos / 100;
-    document.getElementById('sensitivityVal').textContent = sensitivity;
-    document.getElementById('minSizeVal').textContent = minBlobPixels;
-    document.getElementById('linePosVal').textContent = pos + '%';
-  }
-
-  function resetCounter() {
-    passedCount = 0;
-    tracks = [];
-    nextTrackId = 1;
-    document.getElementById('passedCount').textContent = '0';
-    showToast('↺ Đã đặt lại bộ đếm về 0');
-  }
-
-  function toggleSound() {
-    soundEnabled = !soundEnabled;
-    document.getElementById('soundBtn').textContent = soundEnabled ? '🔊 Bíp: Bật' : '🔇 Bíp: Tắt';
-  }
-
-  function toggleTracking() {
-    isTracking = !isTracking;
-    document.getElementById('pauseBtn').textContent = isTracking ? '⏸ Tạm dừng' : '▶ Tiếp tục';
   }
 
   function openApiModal() {
@@ -1383,28 +1477,26 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
     document.getElementById('dailyLimitInput').value = getDailyLimit();
     document.getElementById('apiModal').classList.add('active');
   }
-  function closeApiModal() {
-    document.getElementById('apiModal').classList.remove('active');
-  }
+  function closeApiModal() { document.getElementById('apiModal').classList.remove('active'); }
   function saveSettings() {
     apiKey = document.getElementById('apiKeyInput').value.trim();
-    localStorage.setItem('orbeez_api_key', apiKey);
+    localStorage.setItem(API_KEY_STORAGE, apiKey);
     const lim = Math.max(10, Number(document.getElementById('dailyLimitInput').value) || 250);
     localStorage.setItem(LIMIT_KEY, String(lim));
     renderApiUsage();
     closeApiModal();
-    showToast('✅ Đã lưu cài đặt!');
+    showToast('✅ Đã lưu vĩnh viễn trên thiết bị này!');
   }
 
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 3500);
+    setTimeout(() => t.classList.remove('show'), 3600);
   }
 
-  // Kiểm tra phiên đăng nhập khi mở trang
-  if (sessionStorage.getItem(AUTH_SESSION_KEY) === '1') {
+  // Tự động mở app nếu thiết bị này đã đăng nhập trước đó!
+  if (localStorage.getItem(AUTH_KEY) === PASSWORD_HASH) {
     unlockApp();
   }
 </script>
