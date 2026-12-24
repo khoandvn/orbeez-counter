@@ -535,7 +535,8 @@
     <!-- MODE 2: CHỤP AI (GEMINI) -->
     <div id="aiUI" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;">
       <div class="controls">
-        <button class="btn btn-ai" onclick="captureWithAI()">🤖 Chụp & Đếm bằng Gemini AI</button>
+        <button class="btn btn-ai" id="aiSnapBtn" onclick="captureWithAI()">🤖 Chụp & Đếm bằng Gemini AI</button>
+        <button class="btn btn-secondary hidden" id="aiResumeBtn" onclick="resumeLiveCamera()">🔄 Chụp mới</button>
         <button class="btn btn-secondary" onclick="toggleTorch()" title="Đèn Flash">🔦</button>
         <button class="btn btn-secondary" onclick="switchCamera()" title="Đổi camera">📷</button>
       </div>
@@ -1054,12 +1055,16 @@
     if (hitIdx !== -1) detectedPoints.splice(hitIdx, 1);
     else detectedPoints.push({ x: clickX, y: clickY });
     redrawSnapshot();
+    if (mode === 'ai') {
+      document.getElementById('totalCount').textContent = detectedPoints.length;
+    }
   });
 
   function resumeLiveCamera() {
     snapshotCanvas.classList.add('hidden');
     document.getElementById('snapHint').classList.add('hidden');
     document.getElementById('resumeCamBtn').classList.add('hidden');
+    document.getElementById('aiResumeBtn').classList.add('hidden');
     document.getElementById('offlineSnapBtn').textContent = '📸 Chụp & Đếm (0 API)';
     document.getElementById('statusBadge').textContent = 'LIVE • 60 FPS';
   }
@@ -1097,6 +1102,8 @@
     snapshotCanvas.height = snapshotRawCanvas.height;
     sCtx.drawImage(snapshotRawCanvas, 0, 0);
     snapshotCanvas.classList.remove('hidden');
+    document.getElementById('aiResumeBtn').classList.remove('hidden');
+    document.getElementById('statusBadge').textContent = 'GEMINI AI • ĐANG ĐẾM';
 
     const base64 = snapshotRawCanvas.toDataURL('image/jpeg', 0.92).split(',')[1];
     document.getElementById('loading').classList.add('active');
@@ -1106,40 +1113,62 @@
     try {
       const result = await callGemini(base64);
       document.getElementById('resultPanel').classList.add('active');
-      document.getElementById('totalCount').textContent = result.total ?? '?';
+
+      // Nếu AI trả về tọa độ từng vật tư -> vẽ đánh số lên ảnh & cho chạm sửa!
+      if (Array.isArray(result.points) && result.points.length > 0) {
+        detectedPoints = result.points
+          .filter(p => Array.isArray(p) && p.length >= 2)
+          .map(([y, x]) => ({
+            x: (Number(x) / 1000) * snapshotCanvas.width,
+            y: (Number(y) / 1000) * snapshotCanvas.height
+          }));
+        redrawSnapshot();
+        document.getElementById('snapHint').classList.remove('hidden');
+        document.getElementById('totalCount').textContent = detectedPoints.length;
+      } else {
+        detectedPoints = [];
+        document.getElementById('totalCount').textContent = result.total ?? '?';
+      }
+
       const conf = document.getElementById('confidence');
       const labels = { high: '✅ Độ tin cậy cao', medium: '⚠️ Trung bình', low: '❓ Thấp' };
-      conf.textContent = labels[result.confidence] || result.confidence;
-      conf.className = 'confidence ' + (result.confidence || 'medium');
+      conf.textContent = labels[result.confidence] || result.confidence || '✅ Hoàn tất';
+      conf.className = 'confidence ' + (result.confidence || 'high');
       document.getElementById('notes').textContent = result.notes || '';
+      document.getElementById('statusBadge').textContent = 'GEMINI AI • XONG';
     } catch (err) {
       showToast(err.message);
+      resumeLiveCamera();
     }
 
     document.getElementById('loading').classList.remove('active');
-    setTimeout(() => snapshotCanvas.classList.add('hidden'), 3500);
   }
 
   async function callGemini(base64Image) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const model = 'gemini-3.5-flash-lite';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
     const body = {
       contents: [{
         parts: [
           { inline_data: { mime_type: "image/jpeg", data: base64Image } },
           {
-            text: `You are an industrial warehouse counter.
-TASK: Count the EXACT number of hollow rectangular/oval silver metal eyelets (hạt ô-zê / khoen kim loại) in this image.
+            text: `You are an industrial warehouse inventory counter.
+TASK: Count ALL small parts/items (metal eyelets, screws, nuts, washers, beads, or hardware components) placed in the main counting area of this image.
 RULES:
-1. Count EVERY individual eyelet carefully, even if touching each other — count each hollow center hole.
-2. Ignore table edges, shadows, dust, or other objects.
-3. Double-check your count before answering.
+1. Ignore rulers, calculators, desk edges, hands, shadows, or background clutter.
+2. Locate the center point [y, x] (normalized 0 to 1000, where y=0 is top, x=0 is left) of EVERY single item, even if touching.
+3. "total" MUST equal the length of "points".
 
 RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
-{"total": <number>, "confidence": "<high|medium|low>", "notes": "<short Vietnamese note>"}`
+{"total": <number>, "confidence": "<high|medium|low>", "points": [[y1, x1], [y2, x2]], "notes": "<short Vietnamese note>"}`
           }
         ]
       }],
-      generationConfig: { temperature: 0.1, maxOutputTokens: 256 }
+      generationConfig: {
+        temperature: 0.1,
+        maxOutputTokens: 2048,
+        responseMimeType: "application/json"
+      }
     };
 
     const res = await fetch(url, {
