@@ -21,201 +21,257 @@
       flex-direction: column;
       align-items: center;
       overflow-x: hidden;
+      padding-bottom: 32px;
     }
 
-    /* ---- SETUP SCREEN ---- */
-    .setup-screen {
+    /* ---- HEADER ---- */
+    .header {
+      width: 92%;
+      max-width: 520px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 24px;
-      text-align: center;
-      width: 100%;
+      justify-content: space-between;
+      padding: 14px 4px 6px;
     }
-    .setup-screen.hidden { display: none; }
-    .setup-logo { font-size: 72px; margin-bottom: 16px; }
-    .setup-title { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
-    .setup-subtitle { font-size: 14px; opacity: 0.6; margin-bottom: 32px; }
-    .setup-input {
-      width: 100%;
-      max-width: 400px;
-      padding: 16px;
-      border-radius: 14px;
-      border: 2px solid rgba(255,255,255,0.15);
-      background: rgba(255,255,255,0.08);
+    .header-left h1 { font-size: 20px; }
+    .header-left p { font-size: 11px; opacity: 0.65; margin-top: 2px; }
+    .settings-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.15);
       color: white;
-      font-size: 15px;
-      outline: none;
-      text-align: center;
-      font-family: monospace;
-    }
-    .setup-input::placeholder { color: rgba(255,255,255,0.3); }
-    .setup-input:focus { border-color: #4d96ff; }
-    .setup-hint {
+      padding: 7px 12px;
+      border-radius: 10px;
       font-size: 12px;
-      opacity: 0.5;
-      margin-top: 10px;
-      line-height: 1.6;
-    }
-    .setup-hint a { color: #4d96ff; }
-    .setup-start {
-      margin-top: 24px;
-      padding: 16px 48px;
-      border-radius: 14px;
-      border: none;
-      background: linear-gradient(135deg, #6bcb77, #4d96ff);
-      color: white;
-      font-size: 17px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
-    .setup-start:disabled { opacity: 0.4; }
 
-    /* ---- MAIN APP ---- */
-    .app-screen { display: none; width: 100%; align-items: center; flex-direction: column; }
-    .app-screen.active { display: flex; }
-
-    .header {
-      text-align: center;
-      padding: 16px 16px 6px;
-    }
-    .header h1 { font-size: 22px; }
-    .header p { font-size: 12px; opacity: 0.6; margin-top: 2px; }
-
-    /* Mode toggle */
+    /* ---- MODE TABS ---- */
     .mode-toggle {
       display: flex;
       gap: 4px;
       background: rgba(255,255,255,0.08);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 4px;
-      margin: 8px 0;
+      margin: 6px 0;
       width: 92%;
-      max-width: 500px;
+      max-width: 520px;
     }
     .mode-btn {
       flex: 1;
-      padding: 8px;
+      padding: 9px 6px;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       background: transparent;
-      color: rgba(255,255,255,0.5);
+      color: rgba(255,255,255,0.55);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
     }
     .mode-btn.active {
-      background: rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.18);
       color: white;
     }
 
-    /* Camera */
+    /* ---- CAMERA VIEWPORT ---- */
     .camera-container {
       position: relative;
       width: 92%;
-      max-width: 500px;
+      max-width: 520px;
       aspect-ratio: 4/3;
       border-radius: 16px;
       overflow: hidden;
-      background: #111;
-      margin: 8px 0;
-      border: 2px solid rgba(255,255,255,0.1);
+      background: #000;
+      margin: 6px 0;
+      border: 2px solid rgba(255,255,255,0.12);
     }
-    .camera-container video,
+    .camera-container video {
+      position: absolute;
+      width: 1px; height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .camera-container canvas,
     .camera-container img {
       width: 100%; height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .counting-line {
+    /* Live HUD badges */
+    .hud-top {
       position: absolute;
-      top: 50%; left: 0; right: 0;
-      height: 3px;
-      background: rgba(255, 50, 50, 0.8);
-      box-shadow: 0 0 10px rgba(255, 50, 50, 0.5);
+      top: 10px; left: 10px; right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       pointer-events: none;
-      z-index: 2;
-      display: none;
+      z-index: 3;
     }
-    .counting-line::after {
-      content: '— COUNTING LINE —';
-      position: absolute;
-      top: -18px; left: 50%;
-      transform: translateX(-50%);
-      font-size: 9px;
-      color: rgba(255, 50, 50, 0.9);
-      white-space: nowrap;
-      font-weight: bold;
+    .badge {
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(6px);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rec-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #ff4757;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+    /* ---- REALTIME COUNTER BAR ---- */
+    .live-stats {
+      width: 92%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 6px 0;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #6bcb77;
+    }
+    .stat-value.in-frame { color: #4d96ff; }
+    .stat-label {
+      font-size: 11px;
+      opacity: 0.65;
+      margin-top: 2px;
     }
 
-    /* Controls */
+    /* ---- CONTROLS ---- */
     .controls {
       display: flex;
-      gap: 10px;
-      margin: 8px 0;
+      gap: 8px;
+      margin: 6px 0;
       width: 92%;
-      max-width: 500px;
+      max-width: 520px;
     }
     .btn {
       flex: 1;
-      padding: 15px;
+      padding: 13px 10px;
       border: none;
-      border-radius: 14px;
-      font-size: 15px;
+      border-radius: 13px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: transform 0.15s, opacity 0.15s;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
+      color: white;
     }
     .btn:active { transform: scale(0.96); }
-    .btn-capture {
-      background: linear-gradient(135deg, #6bcb77, #4d96ff);
-      color: white;
-    }
-    .btn-switch {
-      background: rgba(255,255,255,0.1);
-      color: white;
-      flex: 0 0 52px;
-    }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    /* Loading */
-    .loading { display: none; text-align: center; padding: 24px; }
+    .btn-primary { background: linear-gradient(135deg, #6bcb77, #4d96ff); }
+    .btn-record  { background: linear-gradient(135deg, #ff6b6b, #ee5a24); }
+    .btn-record.recording { background: #c0392b; box-shadow: 0 0 14px rgba(255,71,87,0.6); }
+    .btn-secondary { background: rgba(255,255,255,0.12); flex: 0 0 auto; padding: 13px 14px; }
+    .btn-sm { padding: 9px 10px; font-size: 12px; border-radius: 10px; }
+
+    /* ---- TUNING PANEL (REALTIME) ---- */
+    .tuning-panel {
+      width: 92%;
+      max-width: 520px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 6px 0;
+    }
+    .tuning-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .tuning-row:last-child { margin-bottom: 0; }
+    .tuning-row label { flex: 0 0 105px; opacity: 0.85; }
+    .tuning-row input[type="range"] { flex: 1; accent-color: #4d96ff; }
+    .tuning-row span { width: 34px; text-align: right; font-family: monospace; opacity: 0.8; }
+    .tuning-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .tuning-actions .btn { flex: 1; min-width: 95px; }
+
+    /* ---- DOWNLOAD BANNER ---- */
+    .download-bar {
+      width: 92%;
+      max-width: 520px;
+      background: rgba(107,203,119,0.16);
+      border: 1px solid rgba(107,203,119,0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 6px 0;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .download-bar.active { display: flex; }
+    .download-bar a {
+      background: #6bcb77;
+      color: #0f0c29;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* ---- AI LOADING & RESULT ---- */
+    .loading { display: none; text-align: center; padding: 20px; }
     .loading.active { display: block; }
     .spinner {
-      width: 36px; height: 36px;
-      border: 4px solid rgba(255,255,255,0.1);
+      width: 34px; height: 34px;
+      border: 4px solid rgba(255,255,255,0.12);
       border-top-color: #4d96ff;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
-      margin: 0 auto 10px;
+      margin: 0 auto 8px;
     }
-    .loading p { font-size: 14px; opacity: 0.7; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Result */
     .result-panel {
       width: 92%;
-      max-width: 500px;
+      max-width: 520px;
       background: rgba(255,255,255,0.08);
       border-radius: 16px;
-      padding: 18px;
-      margin: 8px 0;
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.1);
+      padding: 16px;
+      margin: 6px 0;
+      border: 1px solid rgba(255,255,255,0.12);
       display: none;
     }
     .result-panel.active { display: block; }
-
     .total-count {
-      font-size: 60px;
+      font-size: 56px;
       font-weight: 800;
       text-align: center;
       background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
@@ -224,253 +280,282 @@
       background-clip: text;
       line-height: 1.1;
     }
-    .total-label {
-      text-align: center;
-      font-size: 13px;
-      opacity: 0.6;
-      margin-bottom: 10px;
-    }
-
+    .total-label { text-align: center; font-size: 13px; opacity: 0.65; margin-bottom: 8px; }
     .confidence {
-      text-align: center;
       padding: 4px 12px;
       border-radius: 20px;
       font-size: 11px;
       display: inline-block;
-      margin: 0 auto 10px;
-      width: fit-content;
+      margin-bottom: 8px;
     }
     .confidence.high   { background: rgba(107,203,119,0.2); color: #6bcb77; }
     .confidence.medium { background: rgba(255,217,61,0.2);  color: #ffd93d; }
     .confidence.low    { background: rgba(255,107,107,0.2); color: #ff6b6b; }
-
     .color-breakdown {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       justify-content: center;
-      margin-top: 8px;
+      margin-top: 6px;
     }
     .color-tag {
-      padding: 5px 12px;
+      padding: 4px 10px;
       border-radius: 20px;
       font-size: 12px;
       background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.12);
     }
-
     .notes {
-      margin-top: 10px;
+      margin-top: 8px;
       font-size: 11px;
-      opacity: 0.5;
+      opacity: 0.6;
       text-align: center;
       font-style: italic;
     }
 
-    /* History */
-    .history {
-      width: 92%;
-      max-width: 500px;
-      margin-bottom: 24px;
-      display: none;
-    }
-    .history.active { display: block; }
-    .history h3 { font-size: 13px; opacity: 0.5; margin-bottom: 6px; }
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 12px;
-      background: rgba(255,255,255,0.05);
-      border-radius: 10px;
-      margin-bottom: 5px;
-      font-size: 13px;
-    }
-    .history-total { font-weight: 700; color: #6bcb77; }
-    .running-total {
-      text-align: center;
-      font-size: 16px;
-      margin-top: 8px;
-      padding: 10px;
-      background: rgba(107,203,119,0.1);
-      border-radius: 12px;
-      border: 1px solid rgba(107,203,119,0.2);
-    }
-    .running-total span {
-      font-weight: 800;
-      font-size: 22px;
-      color: #6bcb77;
-    }
-
-    /* Settings gear */
-    .settings-btn {
+    /* ---- API KEY MODAL ---- */
+    .modal-overlay {
       position: fixed;
-      top: 12px;
-      right: 12px;
-      background: rgba(255,255,255,0.1);
-      border: none;
-      color: white;
-      width: 36px; height: 36px;
-      border-radius: 50%;
-      font-size: 18px;
-      cursor: pointer;
-      z-index: 10;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
     }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: #1e1b4b;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+    }
+    .modal h2 { font-size: 18px; margin-bottom: 6px; }
+    .modal p { font-size: 12px; opacity: 0.7; margin-bottom: 14px; line-height: 1.5; }
+    .modal a { color: #4d96ff; }
+    .modal input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: white;
+      font-family: monospace;
+      font-size: 14px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .modal-actions { display: flex; gap: 8px; }
 
-    /* Error toast */
+    /* ---- TOAST ---- */
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%) translateY(100px);
-      background: #ff4757;
+      background: #2f3542;
+      border: 1px solid rgba(255,255,255,0.15);
       color: white;
-      padding: 12px 20px;
+      padding: 11px 18px;
       border-radius: 12px;
       font-size: 13px;
       z-index: 100;
-      transition: transform 0.3s;
+      transition: transform 0.25s;
       max-width: 90%;
       text-align: center;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <!-- ============ SETUP SCREEN ============ -->
-  <div class="setup-screen" id="setupScreen">
-    <div class="setup-logo">🫧</div>
-    <div class="setup-title">Orbeez Counter</div>
-    <div class="setup-subtitle">AI đếm hạt ô zê qua camera điện thoại</div>
-
-    <input
-      type="password"
-      class="setup-input"
-      id="apiKeyInput"
-      placeholder="Paste Gemini API Key vào đây"
-      autocomplete="off"
-    />
-    <div class="setup-hint">
-      Lấy key miễn phí tại
-      <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a><br>
-      Key được lưu trên máy bạn, không gửi đi đâu khác.
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <h1>🫧 Orbeez Counter</h1>
+      <p id="subtitle">Quay realtime & chụp đếm hạt ô zê</p>
     </div>
-    <button class="setup-start" id="startBtn" onclick="saveKeyAndStart()">
-      Bắt đầu →
-    </button>
+    <button class="settings-btn" onclick="openApiModal()">🔑 API Key</button>
   </div>
 
-  <!-- ============ MAIN APP ============ -->
-  <div class="app-screen" id="appScreen">
-    <button class="settings-btn" onclick="showSetup()">⚙️</button>
+  <!-- Mode Switch -->
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="tabRealtime" onclick="switchMode('realtime')">🎥 Quay Realtime</button>
+    <button class="mode-btn" id="tabPhoto" onclick="switchMode('photo')">📸 Chụp AI (Gemini)</button>
+  </div>
 
-    <div class="header">
-      <h1>🫧 Orbeez Counter</h1>
-      <p>Hướng camera vào hạt ô zê rồi bấm Chụp</p>
+  <!-- Camera Viewport -->
+  <div class="camera-container">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="displayCanvas"></canvas>
+    <img id="photoPreview" class="hidden" alt="preview" />
+
+    <div class="hud-top">
+      <div class="badge" id="fpsBadge">LIVE</div>
+      <div class="badge hidden" id="recBadge"><span class="rec-dot"></span><span id="recTime">00:00</span></div>
     </div>
+  </div>
 
-    <div class="mode-toggle">
-      <button class="mode-btn active" id="modeSingle" onclick="setMode('single')">📸 Chụp 1 lần</button>
-      <button class="mode-btn" id="modeConveyor" onclick="setMode('conveyor')">🔄 Băng chuyền</button>
-    </div>
-
-    <div class="camera-container">
-      <video id="video" autoplay playsinline muted></video>
-      <img id="preview" style="display:none" alt="preview" />
-      <div class="counting-line" id="countingLine"></div>
+  <!-- ================= REALTIME MODE UI ================= -->
+  <div id="realtimeUI" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+    <div class="live-stats">
+      <div class="stat-card">
+        <div class="stat-value" id="passedCount">0</div>
+        <div class="stat-label">Đã qua vạch đếm</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value in-frame" id="inFrameCount">0</div>
+        <div class="stat-label">Đang trong khung hình</div>
+      </div>
     </div>
 
     <div class="controls">
-      <button class="btn btn-capture" id="captureBtn" onclick="capture()">
-        📸 Chụp & Đếm
-      </button>
-      <button class="btn btn-switch" onclick="switchCamera()">🔄</button>
+      <button class="btn btn-record" id="recordBtn" onclick="toggleRecording()">⏺ Quay video</button>
+      <button class="btn btn-primary" onclick="captureWithAI()">📸 Chụp AI</button>
+      <button class="btn btn-secondary" onclick="resetCounter()" title="Reset số đếm">↺</button>
+      <button class="btn btn-secondary" onclick="switchCamera()" title="Đổi camera">🔄</button>
     </div>
 
-    <div class="loading" id="loading">
-      <div class="spinner"></div>
-      <p>🧠 AI đang đếm hạt...</p>
+    <div class="download-bar" id="downloadBar">
+      <span>✅ Video đã quay xong!</span>
+      <a id="downloadLink" download="orbeez-count.webm">⬇ Tải video</a>
     </div>
 
-    <div class="result-panel" id="resultPanel">
-      <div class="total-count" id="totalCount">0</div>
-      <div class="total-label">hạt Orbeez</div>
-      <div style="text-align:center">
-        <div class="confidence" id="confidence">—</div>
+    <!-- Tuning sliders -->
+    <div class="tuning-panel">
+      <div class="tuning-row">
+        <label>Độ nhạy tách nền</label>
+        <input type="range" id="sensitivitySlider" min="15" max="120" value="42" oninput="updateSettings()" />
+        <span id="sensitivityVal">42</span>
       </div>
-      <div class="color-breakdown" id="colorBreakdown"></div>
-      <div class="notes" id="notes"></div>
-    </div>
-
-    <div class="history" id="history">
-      <h3>📋 Lịch sử đếm</h3>
-      <div id="historyList"></div>
-      <div class="running-total">
-        Tổng tích lũy: <span id="runningTotal">0</span> hạt
+      <div class="tuning-row">
+        <label>Cỡ hạt tối thiểu</label>
+        <input type="range" id="minSizeSlider" min="4" max="80" value="12" oninput="updateSettings()" />
+        <span id="minSizeVal">12</span>
+      </div>
+      <div class="tuning-row">
+        <label>Vị trí vạch đếm</label>
+        <input type="range" id="linePosSlider" min="15" max="85" value="50" oninput="updateSettings()" />
+        <span id="linePosVal">50%</span>
+      </div>
+      <div class="tuning-actions">
+        <button class="btn btn-secondary btn-sm" onclick="calibrateBackground()">🎯 Lấy mẫu nền</button>
+        <button class="btn btn-secondary btn-sm" id="soundBtn" onclick="toggleSound()">🔊 Bíp: Bật</button>
+        <button class="btn btn-secondary btn-sm" id="pauseBtn" onclick="toggleTracking()">⏸ Tạm dừng</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
+  <!-- ================= PHOTO AI MODE UI ================= -->
+  <div id="photoUI" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+    <div class="controls">
+      <button class="btn btn-primary" id="photoCaptureBtn" onclick="captureWithAI()">📸 Chụp & Đếm bằng AI</button>
+      <button class="btn btn-secondary" onclick="switchCamera()">🔄</button>
+    </div>
+  </div>
+
+  <!-- AI Loading & Result (dùng chung khi bấm Chụp AI) -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>🧠 Gemini AI đang đếm chính xác...</p>
+  </div>
+
+  <div class="result-panel" id="resultPanel">
+    <div class="total-count" id="totalCount">0</div>
+    <div class="total-label">hạt Orbeez (Gemini AI)</div>
+    <div style="text-align:center"><div class="confidence" id="confidence">—</div></div>
+    <div class="color-breakdown" id="colorBreakdown"></div>
+    <div class="notes" id="notes"></div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div class="modal-overlay" id="apiModal">
+    <div class="modal">
+      <h2>🔑 Gemini API Key</h2>
+      <p>
+        Chỉ cần cho chế độ <b>Chụp AI</b> (chế độ <b>Quay Realtime</b> chạy trực tiếp không cần key).<br>
+        Lấy miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>
+      </p>
+      <input type="password" id="apiKeyInput" placeholder="Dán Gemini API Key..." autocomplete="off" />
+      <div class="modal-actions">
+        <button class="btn btn-secondary" style="flex:1" onclick="closeApiModal()">Đóng</button>
+        <button class="btn btn-primary" style="flex:1" onclick="saveApiKey()">Lưu Key</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
 <script>
   // ============================================================
-  // STATE
+  // DOM & STATE
   // ============================================================
-  let apiKey = '';
-  let video, preview, canvas;
+  const video = document.getElementById('video');
+  const displayCanvas = document.getElementById('displayCanvas');
+  const dCtx = displayCanvas.getContext('2d', { willReadFrequently: false });
+  const photoPreview = document.getElementById('photoPreview');
+
+  // Offscreen canvas nhỏ (240x180) cho xử lý CV cực nhanh 30-60 FPS
+  const PROC_W = 240;
+  const PROC_H = 180;
+  const procCanvas = document.createElement('canvas');
+  procCanvas.width = PROC_W;
+  procCanvas.height = PROC_H;
+  const pCtx = procCanvas.getContext('2d', { willReadFrequently: true });
+
+  let apiKey = localStorage.getItem('orbeez_api_key') || '';
   let currentFacing = 'environment';
-  let mode = 'single';
-  let conveyorInterval = null;
-  let isConveyorRunning = false;
-  let runningTotal = 0;
-  let captureCount = 0;
+  let mode = 'realtime'; // 'realtime' | 'photo'
+  let isTracking = true;
+  let soundEnabled = true;
 
-  // ============================================================
-  // INIT
-  // ============================================================
-  window.addEventListener('DOMContentLoaded', () => {
-    video = document.getElementById('video');
-    preview = document.getElementById('preview');
-    canvas = document.createElement('canvas');
+  // CV Settings
+  let sensitivity = 42;
+  let minBlobPixels = 12;
+  let lineRatio = 0.50;
+  let bgFrame = null; // Uint8ClampedArray nếu user bấm "Lấy mẫu nền"
 
-    // Check saved key
-    const savedKey = localStorage.getItem('orbeez_api_key');
-    if (savedKey) {
-      apiKey = savedKey;
-      document.getElementById('apiKeyInput').value = savedKey;
-      showApp();
-    }
-  });
+  // Tracker State
+  let tracks = [];
+  let nextTrackId = 1;
+  let passedCount = 0;
+  let lineFlashUntil = 0;
 
-  // ============================================================
-  // SETUP / API KEY
-  // ============================================================
-  function saveKeyAndStart() {
-    const key = document.getElementById('apiKeyInput').value.trim();
-    if (!key || key.length < 10) {
-      showToast('Vui lòng nhập API Key hợp lệ');
-      return;
-    }
-    apiKey = key;
-    localStorage.setItem('orbeez_api_key', key);
-    showApp();
-  }
+  // FPS
+  let frameCounter = 0;
+  let lastFpsTime = performance.now();
 
-  function showSetup() {
-    document.getElementById('setupScreen').classList.remove('hidden');
-    document.getElementById('appScreen').classList.remove('active');
-    stopConveyor();
-    if (video && video.srcObject) {
-      video.srcObject.getTracks().forEach(t => t.stop());
-    }
-  }
+  // Video Recording
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let isRecording = false;
+  let recStartTime = 0;
+  let recTimer = null;
 
-  function showApp() {
-    document.getElementById('setupScreen').classList.add('hidden');
-    document.getElementById('appScreen').classList.add('active');
-    startCamera();
+  // Web Audio Beep
+  let audioCtx = null;
+  function playBeep() {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.08);
+    } catch {}
   }
 
   // ============================================================
@@ -486,11 +571,14 @@
           facingMode: currentFacing,
           width: { ideal: 1280 },
           height: { ideal: 960 }
-        }
+        },
+        audio: false
       });
       video.srcObject = stream;
-      video.style.display = 'block';
-      preview.style.display = 'none';
+      await video.play();
+      displayCanvas.width = video.videoWidth || 640;
+      displayCanvas.height = video.videoHeight || 480;
+      bgFrame = null;
     } catch (err) {
       showToast('Không mở được camera: ' + err.message);
     }
@@ -502,24 +590,340 @@
   }
 
   // ============================================================
-  // CAPTURE & COUNT (gọi thẳng Gemini REST API)
+  // REALTIME CV LOOP (Blob Detection + Centroid Tracking)
   // ============================================================
-  async function capture() {
-    const btn = document.getElementById('captureBtn');
-    btn.disabled = true;
+  function calibrateBackground() {
+    if (!video.videoWidth) return;
+    pCtx.drawImage(video, 0, 0, PROC_W, PROC_H);
+    bgFrame = new Uint8ClampedArray(pCtx.getImageData(0, 0, PROC_W, PROC_H).data);
+    tracks = [];
+    showToast('🎯 Đã lấy mẫu nền! Bây giờ thả hạt chạy qua.');
+  }
 
-    // Chụp frame
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext('2d').drawImage(video, 0, 0);
+  function detectBlobs() {
+    pCtx.drawImage(video, 0, 0, PROC_W, PROC_H);
+    const imgData = pCtx.getImageData(0, 0, PROC_W, PROC_H).data;
+    const totalPixels = PROC_W * PROC_H;
+    const mask = new Uint8Array(totalPixels);
 
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+    // Nếu chưa bấm "Lấy mẫu nền", ước lượng màu nền trung bình của khung hình
+    let avgR = 0, avgG = 0, avgB = 0;
+    if (!bgFrame) {
+      let samples = 0;
+      for (let i = 0; i < imgData.length; i += 32) {
+        avgR += imgData[i];
+        avgG += imgData[i + 1];
+        avgB += imgData[i + 2];
+        samples++;
+      }
+      avgR /= samples;
+      avgG /= samples;
+      avgB /= samples;
+    }
+
+    const thresh = sensitivity * 1.8;
+    for (let p = 0; p < totalPixels; p++) {
+      const idx = p * 4;
+      const br = bgFrame ? bgFrame[idx] : avgR;
+      const bg = bgFrame ? bgFrame[idx + 1] : avgG;
+      const bb = bgFrame ? bgFrame[idx + 2] : avgB;
+      const diff = Math.abs(imgData[idx] - br) + Math.abs(imgData[idx + 1] - bg) + Math.abs(imgData[idx + 2] - bb);
+      if (diff > thresh) mask[p] = 1;
+    }
+
+    // Connected components (BFS)
+    const visited = new Uint8Array(totalPixels);
+    const blobs = [];
+    const queue = new Int32Array(totalPixels);
+    const maxBlobPixels = Math.floor(totalPixels * 0.12);
+
+    for (let p = 0; p < totalPixels; p++) {
+      if (!mask[p] || visited[p]) continue;
+
+      let head = 0, tail = 0;
+      queue[tail++] = p;
+      visited[p] = 1;
+
+      let count = 0, sumX = 0, sumY = 0;
+      let minX = PROC_W, maxX = 0, minY = PROC_H, maxY = 0;
+
+      while (head < tail) {
+        const cur = queue[head++];
+        const cx = cur % PROC_W;
+        const cy = (cur / PROC_W) | 0;
+
+        count++;
+        sumX += cx;
+        sumY += cy;
+        if (cx < minX) minX = cx;
+        if (cx > maxX) maxX = cx;
+        if (cy < minY) minY = cy;
+        if (cy > maxY) maxY = cy;
+
+        // 4-neighbors
+        if (cx > 0) {
+          const n = cur - 1;
+          if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; }
+        }
+        if (cx < PROC_W - 1) {
+          const n = cur + 1;
+          if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; }
+        }
+        if (cy > 0) {
+          const n = cur - PROC_W;
+          if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; }
+        }
+        if (cy < PROC_H - 1) {
+          const n = cur + PROC_W;
+          if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; }
+        }
+      }
+
+      if (count >= minBlobPixels && count <= maxBlobPixels) {
+        const bw = maxX - minX + 1;
+        const bh = maxY - minY + 1;
+        // Lọc bỏ nhiễu quá dẹt (tỉ lệ cạnh quá lệch)
+        const aspect = bw / bh;
+        if (aspect > 0.25 && aspect < 4.0) {
+          blobs.push({
+            x: sumX / count,
+            y: sumY / count,
+            r: Math.max(4, Math.sqrt(count / Math.PI) * 1.15)
+          });
+        }
+      }
+    }
+
+    return blobs;
+  }
+
+  function updateTracker(blobs) {
+    const lineY = PROC_H * lineRatio;
+    const maxDist = 28;
+    const matchedBlobIndices = new Set();
+
+    for (const tr of tracks) {
+      let bestIdx = -1;
+      let bestDist = maxDist;
+      for (let i = 0; i < blobs.length; i++) {
+        if (matchedBlobIndices.has(i)) continue;
+        const dx = blobs[i].x - tr.x;
+        const dy = blobs[i].y - tr.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      }
+
+      if (bestIdx !== -1) {
+        matchedBlobIndices.add(bestIdx);
+        const b = blobs[bestIdx];
+        tr.prevY = tr.y;
+        tr.x = b.x;
+        tr.y = b.y;
+        tr.r = b.r;
+        tr.missed = 0;
+
+        // Kiểm tra vượt qua vạch đếm (cả 2 chiều)
+        if (!tr.counted) {
+          const crossedDown = tr.prevY < lineY && tr.y >= lineY;
+          const crossedUp = tr.prevY > lineY && tr.y <= lineY;
+          if (crossedDown || crossedUp) {
+            tr.counted = true;
+            passedCount++;
+            document.getElementById('passedCount').textContent = passedCount;
+            lineFlashUntil = performance.now() + 180;
+            playBeep();
+          }
+        }
+      } else {
+        tr.missed++;
+      }
+    }
+
+    // Xóa track bị mất dấu lâu
+    tracks = tracks.filter(t => t.missed <= 5);
+
+    // Tạo track mới cho các blob chưa ghép
+    for (let i = 0; i < blobs.length; i++) {
+      if (!matchedBlobIndices.has(i)) {
+        tracks.push({
+          id: nextTrackId++,
+          x: blobs[i].x,
+          y: blobs[i].y,
+          prevY: blobs[i].y,
+          r: blobs[i].r,
+          missed: 0,
+          counted: false
+        });
+      }
+    }
+  }
+
+  function renderLoop() {
+    requestAnimationFrame(renderLoop);
+    if (!video.videoWidth || photoPreview.classList.contains('hidden') === false) return;
+
+    if (displayCanvas.width !== video.videoWidth) {
+      displayCanvas.width = video.videoWidth;
+      displayCanvas.height = video.videoHeight;
+    }
+
+    const W = displayCanvas.width;
+    const H = displayCanvas.height;
+    dCtx.drawImage(video, 0, 0, W, H);
+
+    if (mode === 'realtime') {
+      if (isTracking) {
+        const blobs = detectBlobs();
+        updateTracker(blobs);
+        document.getElementById('inFrameCount').textContent = blobs.length;
+      }
+
+      const scaleX = W / PROC_W;
+      const scaleY = H / PROC_H;
+      const lineY = H * lineRatio;
+
+      // Vẽ vạch đếm
+      const isFlash = performance.now() < lineFlashUntil;
+      dCtx.save();
+      dCtx.strokeStyle = isFlash ? '#2ed573' : 'rgba(255, 71, 87, 0.9)';
+      dCtx.lineWidth = isFlash ? 5 : 3;
+      dCtx.setLineDash([10, 6]);
+      dCtx.beginPath();
+      dCtx.moveTo(0, lineY);
+      dCtx.lineTo(W, lineY);
+      dCtx.stroke();
+      dCtx.setLineDash([]);
+
+      // Vẽ khung tròn quanh từng hạt đang track
+      for (const tr of tracks) {
+        if (tr.missed > 0) continue;
+        const cx = tr.x * scaleX;
+        const cy = tr.y * scaleY;
+        const r = tr.r * scaleX;
+
+        dCtx.strokeStyle = tr.counted ? '#2ed573' : '#4d96ff';
+        dCtx.lineWidth = 3;
+        dCtx.beginPath();
+        dCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        dCtx.stroke();
+
+        dCtx.fillStyle = tr.counted ? '#2ed573' : '#ffd93d';
+        dCtx.font = `bold ${Math.max(12, Math.round(W * 0.022))}px sans-serif`;
+        dCtx.fillText(`#${tr.id}`, cx - r * 0.5, cy - r - 4);
+      }
+
+      // Vẽ bộ đếm lên góc video (để khi quay video lưu lại sẽ có sẵn số đếm!)
+      if (isRecording) {
+        dCtx.fillStyle = 'rgba(0,0,0,0.65)';
+        dCtx.fillRect(14, H - 64, 210, 48);
+        dCtx.fillStyle = '#6bcb77';
+        dCtx.font = 'bold 28px sans-serif';
+        dCtx.fillText(`COUNT: ${passedCount}`, 26, H - 30);
+      }
+      dCtx.restore();
+    }
+
+    // Cập nhật FPS mỗi giây
+    frameCounter++;
+    const now = performance.now();
+    if (now - lastFpsTime >= 1000) {
+      document.getElementById('fpsBadge').textContent = `LIVE • ${frameCounter} FPS`;
+      frameCounter = 0;
+      lastFpsTime = now;
+    }
+  }
+
+  // ============================================================
+  // VIDEO RECORDING (Lưu video kèm khung đếm realtime)
+  // ============================================================
+  function toggleRecording() {
+    if (isRecording) stopRecording();
+    else startRecording();
+  }
+
+  function startRecording() {
+    try {
+      const stream = displayCanvas.captureStream(30);
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : MediaRecorder.isTypeSupported('video/webm')
+          ? 'video/webm'
+          : 'video/mp4';
+
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(stream, { mimeType });
+      mediaRecorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+      };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.getElementById('downloadLink');
+        link.href = url;
+        link.download = `orbeez-${passedCount}hat-${Date.now()}.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
+        document.getElementById('downloadBar').classList.add('active');
+        showToast('🎥 Đã lưu video! Bấm nút Tải video để lưu về máy.');
+      };
+
+      mediaRecorder.start(250);
+      isRecording = true;
+      recStartTime = Date.now();
+      document.getElementById('recBadge').classList.remove('hidden');
+      document.getElementById('downloadBar').classList.remove('active');
+
+      const btn = document.getElementById('recordBtn');
+      btn.textContent = '⏹ Dừng quay';
+      btn.classList.add('recording');
+
+      recTimer = setInterval(() => {
+        const sec = Math.floor((Date.now() - recStartTime) / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        document.getElementById('recTime').textContent = `${mm}:${ss}`;
+      }, 500);
+    } catch (err) {
+      showToast('Trình duyệt không hỗ trợ quay video: ' + err.message);
+    }
+  }
+
+  function stopRecording() {
+    if (!isRecording) return;
+    isRecording = false;
+    clearInterval(recTimer);
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    }
+    document.getElementById('recBadge').classList.add('hidden');
+    const btn = document.getElementById('recordBtn');
+    btn.textContent = '⏺ Quay video';
+    btn.classList.remove('recording');
+  }
+
+  // ============================================================
+  // CAPTURE & COUNT WITH GEMINI AI
+  // ============================================================
+  async function captureWithAI() {
+    if (!apiKey) {
+      openApiModal();
+      showToast('Nhập Gemini API Key để dùng tính năng Chụp AI');
+      return;
+    }
+
+    // Chụp frame sạch trực tiếp từ video
+    const snap = document.createElement('canvas');
+    snap.width = video.videoWidth;
+    snap.height = video.videoHeight;
+    snap.getContext('2d').drawImage(video, 0, 0);
+
+    const dataUrl = snap.toDataURL('image/jpeg', 0.88);
     const base64 = dataUrl.split(',')[1];
 
-    // Hiện preview
-    preview.src = dataUrl;
-    preview.style.display = 'block';
-    video.style.display = 'none';
+    photoPreview.src = dataUrl;
+    photoPreview.classList.remove('hidden');
+    displayCanvas.classList.add('hidden');
 
     document.getElementById('loading').classList.add('active');
     document.getElementById('resultPanel').classList.remove('active');
@@ -532,49 +936,30 @@
     }
 
     document.getElementById('loading').classList.remove('active');
-    btn.disabled = false;
 
-    // Quay lại camera
-    if (mode === 'single') {
-      setTimeout(() => {
-        video.style.display = 'block';
-        preview.style.display = 'none';
-      }, 2500);
-    }
+    // Tự quay lại live camera sau 3 giây
+    setTimeout(() => {
+      photoPreview.classList.add('hidden');
+      displayCanvas.classList.remove('hidden');
+    }, 3000);
   }
 
   async function callGemini(base64Image) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-
     const body = {
       contents: [{
         parts: [
+          { inline_data: { mime_type: "image/jpeg", data: base64Image } },
           {
-            inline_data: {
-              mime_type: "image/jpeg",
-              data: base64Image
-            }
-          },
-          {
-            text: `You are a precision counting assistant for small round beads (Orbeez / water beads) on a conveyor belt or surface.
-
-TASK: Count the EXACT number of individual beads visible in this image.
-
-RULES:
-1. Count every single bead you can see, even partially visible ones at edges.
-2. If beads overlap, estimate how many are stacked/hidden.
-3. Group by color if possible.
-4. Be as precise as possible.
-
-RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences, no extra text):
-{"total": <number>, "confidence": "<high|medium|low>", "by_color": {"<color>": <count>}, "notes": "<observations>"}`
+            text: `You are a precision counting assistant for small round beads (Orbeez / water beads).
+Count the EXACT number of individual beads visible in this image.
+Group by color if possible.
+RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
+{"total": <number>, "confidence": "<high|medium|low>", "by_color": {"<color>": <count>}, "notes": "<short Vietnamese note>"}`
           }
         ]
       }],
-      generationConfig: {
-        temperature: 0.1,
-        maxOutputTokens: 256
-      }
+      generationConfig: { temperature: 0.1, maxOutputTokens: 256 }
     };
 
     const res = await fetch(url, {
@@ -586,32 +971,24 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences, no extra te
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       if (res.status === 403 || res.status === 401) {
-        throw new Error('API Key không hợp lệ. Bấm ⚙️ để nhập lại.');
+        throw new Error('API Key không hợp lệ. Bấm 🔑 API Key để nhập lại.');
       }
       throw new Error(err.error?.message || `Lỗi API (${res.status})`);
     }
 
     const data = await res.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-
-    // Parse JSON
-    let jsonStr = text.trim();
+    let jsonStr = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
     const fenceMatch = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/);
     if (fenceMatch) jsonStr = fenceMatch[1].trim();
 
-    try {
-      return JSON.parse(jsonStr);
-    } catch {
-      // Fallback: tìm JSON trong text
-      const jsonMatch = jsonStr.match(/\{[\s\S]*\}/);
-      if (jsonMatch) return JSON.parse(jsonMatch[0]);
-      throw new Error('Không đọc được kết quả. Thử chụp lại.');
+    try { return JSON.parse(jsonStr); }
+    catch {
+      const m = jsonStr.match(/\{[\s\S]*\}/);
+      if (m) return JSON.parse(m[0]);
+      throw new Error('Không đọc được kết quả AI. Thử chụp lại.');
     }
   }
 
-  // ============================================================
-  // SHOW RESULT
-  // ============================================================
   function showResult(data) {
     document.getElementById('resultPanel').classList.add('active');
     document.getElementById('totalCount').textContent = data.total ?? '?';
@@ -631,90 +1008,74 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences, no extra te
         breakdown.appendChild(tag);
       }
     }
-
     document.getElementById('notes').textContent = data.notes || '';
-
-    // Conveyor history
-    if (mode === 'conveyor' && typeof data.total === 'number') {
-      captureCount++;
-      runningTotal += data.total;
-
-      const list = document.getElementById('historyList');
-      const item = document.createElement('div');
-      item.className = 'history-item';
-      item.innerHTML = `
-        <span>Lần ${captureCount} — ${new Date().toLocaleTimeString('vi-VN')}</span>
-        <span class="history-total">+${data.total}</span>
-      `;
-      list.prepend(item);
-      document.getElementById('runningTotal').textContent = runningTotal;
-    }
   }
 
   // ============================================================
-  // MODE: single vs conveyor
+  // UI HELPERS
   // ============================================================
-  function setMode(m) {
+  function switchMode(m) {
     mode = m;
-    document.getElementById('modeSingle').classList.toggle('active', m === 'single');
-    document.getElementById('modeConveyor').classList.toggle('active', m === 'conveyor');
-
-    document.getElementById('countingLine').style.display = m === 'conveyor' ? 'block' : 'none';
-    document.getElementById('history').classList.toggle('active', m === 'conveyor');
-
-    const btn = document.getElementById('captureBtn');
-    if (m === 'conveyor') {
-      btn.textContent = '🔄 Bắt đầu đếm liên tục';
-      btn.onclick = toggleConveyor;
-    } else {
-      btn.innerHTML = '📸 Chụp & Đếm';
-      btn.onclick = capture;
-      stopConveyor();
-    }
+    document.getElementById('tabRealtime').classList.toggle('active', m === 'realtime');
+    document.getElementById('tabPhoto').classList.toggle('active', m === 'photo');
+    document.getElementById('realtimeUI').classList.toggle('hidden', m !== 'realtime');
+    document.getElementById('photoUI').classList.toggle('hidden', m !== 'photo');
+    if (m !== 'realtime') stopRecording();
   }
 
-  function toggleConveyor() {
-    isConveyorRunning ? stopConveyor() : startConveyor();
+  function updateSettings() {
+    sensitivity = Number(document.getElementById('sensitivitySlider').value);
+    minBlobPixels = Number(document.getElementById('minSizeSlider').value);
+    const pos = Number(document.getElementById('linePosSlider').value);
+    lineRatio = pos / 100;
+    document.getElementById('sensitivityVal').textContent = sensitivity;
+    document.getElementById('minSizeVal').textContent = minBlobPixels;
+    document.getElementById('linePosVal').textContent = pos + '%';
   }
 
-  function startConveyor() {
-    isConveyorRunning = true;
-    const btn = document.getElementById('captureBtn');
-    btn.textContent = '⏹ Dừng đếm';
-    btn.style.background = 'linear-gradient(135deg, #ff6b6b, #ee5a24)';
-    capture();
-    conveyorInterval = setInterval(() => {
-      video.style.display = 'block';
-      preview.style.display = 'none';
-      capture();
-    }, 5000);
+  function resetCounter() {
+    passedCount = 0;
+    tracks = [];
+    nextTrackId = 1;
+    document.getElementById('passedCount').textContent = '0';
+    showToast('↺ Đã đặt lại bộ đếm về 0');
   }
 
-  function stopConveyor() {
-    isConveyorRunning = false;
-    clearInterval(conveyorInterval);
-    const btn = document.getElementById('captureBtn');
-    btn.textContent = '🔄 Bắt đầu đếm liên tục';
-    btn.style.background = 'linear-gradient(135deg, #6bcb77, #4d96ff)';
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundBtn').textContent = soundEnabled ? '🔊 Bíp: Bật' : '🔇 Bíp: Tắt';
   }
 
-  // ============================================================
-  // TOAST
-  // ============================================================
+  function toggleTracking() {
+    isTracking = !isTracking;
+    document.getElementById('pauseBtn').textContent = isTracking ? '⏸ Tạm dừng' : '▶ Tiếp tục';
+  }
+
+  function openApiModal() {
+    document.getElementById('apiKeyInput').value = apiKey;
+    document.getElementById('apiModal').classList.add('active');
+  }
+  function closeApiModal() {
+    document.getElementById('apiModal').classList.remove('active');
+  }
+  function saveApiKey() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    apiKey = key;
+    localStorage.setItem('orbeez_api_key', key);
+    closeApiModal();
+    showToast(key ? '✅ Đã lưu Gemini API Key!' : 'Đã xóa API Key');
+  }
+
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 3500);
+    setTimeout(() => t.classList.remove('show'), 3200);
   }
 
-  // Handle Enter on API key input
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && document.activeElement?.id === 'apiKeyInput') {
-      saveKeyAndStart();
-    }
-  });
+  // Start!
+  startCamera();
+  requestAnimationFrame(renderLoop);
 </script>
-
 </body>
 </html>
