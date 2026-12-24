@@ -24,6 +24,84 @@
       padding-bottom: 32px;
     }
 
+    /* ---- LOGIN SCREEN ---- */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 80;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+    }
+    .login-logo { font-size: 54px; margin-bottom: 10px; }
+    .login-card h1 { font-size: 22px; margin-bottom: 6px; }
+    .login-card p { font-size: 13px; opacity: 0.68; margin-bottom: 20px; line-height: 1.5; }
+    .pass-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .pass-wrap input {
+      width: 100%;
+      padding: 14px 44px 14px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.25);
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+    .pass-wrap input:focus { border-color: #4d96ff; }
+    .toggle-pass {
+      position: absolute;
+      right: 10px; top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.65);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .login-error {
+      color: #ff6b6b;
+      font-size: 12px;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6bcb77, #4d96ff);
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .login-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ---- MAIN APP ---- */
+    .app-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
     /* ---- HEADER ---- */
     .header {
       width: 92%;
@@ -32,18 +110,65 @@
       align-items: center;
       justify-content: space-between;
       padding: 14px 4px 6px;
+      gap: 8px;
     }
-    .header-left h1 { font-size: 20px; }
+    .header-left h1 { font-size: 19px; }
     .header-left p { font-size: 11px; opacity: 0.65; margin-top: 2px; }
+    .header-actions { display: flex; gap: 6px; }
     .settings-btn {
       background: rgba(255,255,255,0.12);
       border: 1px solid rgba(255,255,255,0.15);
       color: white;
-      padding: 7px 12px;
+      padding: 7px 10px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ---- API USAGE BANNER ---- */
+    .api-usage-bar {
+      width: 92%;
+      max-width: 520px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin: 4px 0 6px;
+      font-size: 12px;
+    }
+    .api-usage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .api-usage-text { font-weight: 600; }
+    .api-usage-sub { font-size: 11px; opacity: 0.72; }
+    .realtime-free-tag {
+      background: rgba(107,203,119,0.18);
+      color: #6bcb77;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .usage-progress {
+      width: 100%;
+      height: 5px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .usage-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #6bcb77;
+      border-radius: 99px;
+      transition: width 0.3s, background 0.3s;
     }
 
     /* ---- MODE TABS ---- */
@@ -53,7 +178,7 @@
       background: rgba(255,255,255,0.08);
       border-radius: 12px;
       padding: 4px;
-      margin: 6px 0;
+      margin: 4px 0 6px;
       width: 92%;
       max-width: 520px;
     }
@@ -99,7 +224,6 @@
       display: block;
     }
 
-    /* Live HUD badges */
     .hud-top {
       position: absolute;
       top: 10px; left: 10px; right: 10px;
@@ -151,11 +275,7 @@
       color: #6bcb77;
     }
     .stat-value.in-frame { color: #4d96ff; }
-    .stat-label {
-      font-size: 11px;
-      opacity: 0.65;
-      margin-top: 2px;
-    }
+    .stat-label { font-size: 11px; opacity: 0.65; margin-top: 2px; }
 
     /* ---- CONTROLS ---- */
     .controls {
@@ -189,7 +309,7 @@
     .btn-secondary { background: rgba(255,255,255,0.12); flex: 0 0 auto; padding: 13px 14px; }
     .btn-sm { padding: 9px 10px; font-size: 12px; border-radius: 10px; }
 
-    /* ---- TUNING PANEL (REALTIME) ---- */
+    /* ---- TUNING PANEL ---- */
     .tuning-panel {
       width: 92%;
       max-width: 520px;
@@ -312,7 +432,7 @@
       font-style: italic;
     }
 
-    /* ---- API KEY MODAL ---- */
+    /* ---- API KEY & SETTINGS MODAL ---- */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -332,25 +452,31 @@
       border: 1px solid rgba(255,255,255,0.15);
       border-radius: 18px;
       padding: 22px;
-      text-align: center;
+      text-align: left;
     }
-    .modal h2 { font-size: 18px; margin-bottom: 6px; }
-    .modal p { font-size: 12px; opacity: 0.7; margin-bottom: 14px; line-height: 1.5; }
+    .modal h2 { font-size: 18px; margin-bottom: 6px; text-align: center; }
+    .modal p { font-size: 12px; opacity: 0.72; margin-bottom: 14px; line-height: 1.5; text-align: center; }
     .modal a { color: #4d96ff; }
+    .modal label {
+      display: block;
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
     .modal input {
       width: 100%;
-      padding: 13px;
-      border-radius: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.2);
       background: rgba(255,255,255,0.08);
       color: white;
       font-family: monospace;
-      font-size: 14px;
-      text-align: center;
+      font-size: 13px;
       outline: none;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .modal-actions { display: flex; gap: 8px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 4px; }
 
     /* ---- TOAST ---- */
     .toast {
@@ -376,117 +502,162 @@
 </head>
 <body>
 
-  <!-- Header -->
-  <div class="header">
-    <div class="header-left">
-      <h1>🫧 Orbeez Counter</h1>
-      <p id="subtitle">Quay realtime & chụp đếm hạt ô zê</p>
-    </div>
-    <button class="settings-btn" onclick="openApiModal()">🔑 API Key</button>
-  </div>
-
-  <!-- Mode Switch -->
-  <div class="mode-toggle">
-    <button class="mode-btn active" id="tabRealtime" onclick="switchMode('realtime')">🎥 Quay Realtime</button>
-    <button class="mode-btn" id="tabPhoto" onclick="switchMode('photo')">📸 Chụp AI (Gemini)</button>
-  </div>
-
-  <!-- Camera Viewport -->
-  <div class="camera-container">
-    <video id="video" autoplay playsinline muted></video>
-    <canvas id="displayCanvas"></canvas>
-    <img id="photoPreview" class="hidden" alt="preview" />
-
-    <div class="hud-top">
-      <div class="badge" id="fpsBadge">LIVE</div>
-      <div class="badge hidden" id="recBadge"><span class="rec-dot"></span><span id="recTime">00:00</span></div>
-    </div>
-  </div>
-
-  <!-- ================= REALTIME MODE UI ================= -->
-  <div id="realtimeUI" style="width:100%;display:flex;flex-direction:column;align-items:center;">
-    <div class="live-stats">
-      <div class="stat-card">
-        <div class="stat-value" id="passedCount">0</div>
-        <div class="stat-label">Đã qua vạch đếm</div>
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">🔒</div>
+      <h1>Orbeez Counter</h1>
+      <p>Nhập mật khẩu để mở ứng dụng đếm hạt bằng camera</p>
+      <div class="pass-wrap">
+        <input type="password" id="loginPassInput" placeholder="Nhập mật khẩu..." autocomplete="current-password" />
+        <button class="toggle-pass" type="button" onclick="togglePassVisibility()">👁️</button>
       </div>
-      <div class="stat-card">
-        <div class="stat-value in-frame" id="inFrameCount">0</div>
-        <div class="stat-label">Đang trong khung hình</div>
+      <div class="login-error" id="loginError"></div>
+      <button class="login-btn" id="loginBtn" onclick="attemptLogin()">Đăng nhập →</button>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP ================= -->
+  <div class="app-wrap hidden" id="appWrap">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <h1>🫧 Orbeez Counter</h1>
+        <p>Quay realtime & chụp đếm hạt ô zê</p>
+      </div>
+      <div class="header-actions">
+        <button class="settings-btn" onclick="openApiModal()">🔑 Cài đặt</button>
+        <button class="settings-btn" onclick="logout()" title="Khóa ứng dụng">🔒</button>
       </div>
     </div>
 
-    <div class="controls">
-      <button class="btn btn-record" id="recordBtn" onclick="toggleRecording()">⏺ Quay video</button>
-      <button class="btn btn-primary" onclick="captureWithAI()">📸 Chụp AI</button>
-      <button class="btn btn-secondary" onclick="resetCounter()" title="Reset số đếm">↺</button>
-      <button class="btn btn-secondary" onclick="switchCamera()" title="Đổi camera">🔄</button>
+    <!-- API Usage Indicator -->
+    <div class="api-usage-bar">
+      <div class="api-usage-top">
+        <div>
+          <span class="api-usage-text" id="apiUsageText">⚡ API AI hôm nay: 0 / 250</span>
+          <span class="api-usage-sub" id="apiMinuteText"> • Phút này: 0/10</span>
+        </div>
+        <span class="realtime-free-tag">🎥 Realtime: 0 API</span>
+      </div>
+      <div class="usage-progress">
+        <div class="usage-progress-fill" id="apiUsageFill"></div>
+      </div>
     </div>
 
-    <div class="download-bar" id="downloadBar">
-      <span>✅ Video đã quay xong!</span>
-      <a id="downloadLink" download="orbeez-count.webm">⬇ Tải video</a>
+    <!-- Mode Switch -->
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="tabRealtime" onclick="switchMode('realtime')">🎥 Quay Realtime</button>
+      <button class="mode-btn" id="tabPhoto" onclick="switchMode('photo')">📸 Chụp AI (Gemini)</button>
     </div>
 
-    <!-- Tuning sliders -->
-    <div class="tuning-panel">
-      <div class="tuning-row">
-        <label>Độ nhạy tách nền</label>
-        <input type="range" id="sensitivitySlider" min="15" max="120" value="42" oninput="updateSettings()" />
-        <span id="sensitivityVal">42</span>
+    <!-- Camera Viewport -->
+    <div class="camera-container">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="displayCanvas"></canvas>
+      <img id="photoPreview" class="hidden" alt="preview" />
+
+      <div class="hud-top">
+        <div class="badge" id="fpsBadge">LIVE</div>
+        <div class="badge hidden" id="recBadge"><span class="rec-dot"></span><span id="recTime">00:00</span></div>
       </div>
-      <div class="tuning-row">
-        <label>Cỡ hạt tối thiểu</label>
-        <input type="range" id="minSizeSlider" min="4" max="80" value="12" oninput="updateSettings()" />
-        <span id="minSizeVal">12</span>
+    </div>
+
+    <!-- REALTIME MODE UI -->
+    <div id="realtimeUI" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <div class="live-stats">
+        <div class="stat-card">
+          <div class="stat-value" id="passedCount">0</div>
+          <div class="stat-label">Đã qua vạch đếm</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value in-frame" id="inFrameCount">0</div>
+          <div class="stat-label">Đang trong khung hình</div>
+        </div>
       </div>
-      <div class="tuning-row">
-        <label>Vị trí vạch đếm</label>
-        <input type="range" id="linePosSlider" min="15" max="85" value="50" oninput="updateSettings()" />
-        <span id="linePosVal">50%</span>
+
+      <div class="controls">
+        <button class="btn btn-record" id="recordBtn" onclick="toggleRecording()">⏺ Quay video</button>
+        <button class="btn btn-primary" onclick="captureWithAI()">📸 Chụp AI</button>
+        <button class="btn btn-secondary" onclick="resetCounter()" title="Reset số đếm">↺</button>
+        <button class="btn btn-secondary" onclick="switchCamera()" title="Đổi camera">🔄</button>
       </div>
-      <div class="tuning-actions">
-        <button class="btn btn-secondary btn-sm" onclick="calibrateBackground()">🎯 Lấy mẫu nền</button>
-        <button class="btn btn-secondary btn-sm" id="soundBtn" onclick="toggleSound()">🔊 Bíp: Bật</button>
-        <button class="btn btn-secondary btn-sm" id="pauseBtn" onclick="toggleTracking()">⏸ Tạm dừng</button>
+
+      <div class="download-bar" id="downloadBar">
+        <span>✅ Video đã quay xong!</span>
+        <a id="downloadLink" download="orbeez-count.webm">⬇ Tải video</a>
       </div>
+
+      <!-- Tuning sliders -->
+      <div class="tuning-panel">
+        <div class="tuning-row">
+          <label>Độ nhạy tách nền</label>
+          <input type="range" id="sensitivitySlider" min="15" max="120" value="42" oninput="updateSettings()" />
+          <span id="sensitivityVal">42</span>
+        </div>
+        <div class="tuning-row">
+          <label>Cỡ hạt tối thiểu</label>
+          <input type="range" id="minSizeSlider" min="4" max="80" value="12" oninput="updateSettings()" />
+          <span id="minSizeVal">12</span>
+        </div>
+        <div class="tuning-row">
+          <label>Vị trí vạch đếm</label>
+          <input type="range" id="linePosSlider" min="15" max="85" value="50" oninput="updateSettings()" />
+          <span id="linePosVal">50%</span>
+        </div>
+        <div class="tuning-actions">
+          <button class="btn btn-secondary btn-sm" onclick="calibrateBackground()">🎯 Lấy mẫu nền</button>
+          <button class="btn btn-secondary btn-sm" id="soundBtn" onclick="toggleSound()">🔊 Bíp: Bật</button>
+          <button class="btn btn-secondary btn-sm" id="pauseBtn" onclick="toggleTracking()">⏸ Tạm dừng</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHOTO AI MODE UI -->
+    <div id="photoUI" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <div class="controls">
+        <button class="btn btn-primary" id="photoCaptureBtn" onclick="captureWithAI()">📸 Chụp & Đếm bằng AI</button>
+        <button class="btn btn-secondary" onclick="switchCamera()">🔄</button>
+      </div>
+    </div>
+
+    <!-- AI Loading & Result -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>🧠 Gemini AI đang đếm chính xác...</p>
+    </div>
+
+    <div class="result-panel" id="resultPanel">
+      <div class="total-count" id="totalCount">0</div>
+      <div class="total-label">hạt Orbeez (Gemini AI)</div>
+      <div style="text-align:center"><div class="confidence" id="confidence">—</div></div>
+      <div class="color-breakdown" id="colorBreakdown"></div>
+      <div class="notes" id="notes"></div>
     </div>
   </div>
 
-  <!-- ================= PHOTO AI MODE UI ================= -->
-  <div id="photoUI" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;">
-    <div class="controls">
-      <button class="btn btn-primary" id="photoCaptureBtn" onclick="captureWithAI()">📸 Chụp & Đếm bằng AI</button>
-      <button class="btn btn-secondary" onclick="switchCamera()">🔄</button>
-    </div>
-  </div>
-
-  <!-- AI Loading & Result (dùng chung khi bấm Chụp AI) -->
-  <div class="loading" id="loading">
-    <div class="spinner"></div>
-    <p>🧠 Gemini AI đang đếm chính xác...</p>
-  </div>
-
-  <div class="result-panel" id="resultPanel">
-    <div class="total-count" id="totalCount">0</div>
-    <div class="total-label">hạt Orbeez (Gemini AI)</div>
-    <div style="text-align:center"><div class="confidence" id="confidence">—</div></div>
-    <div class="color-breakdown" id="colorBreakdown"></div>
-    <div class="notes" id="notes"></div>
-  </div>
-
-  <!-- API Key Modal -->
+  <!-- Settings & API Key Modal -->
   <div class="modal-overlay" id="apiModal">
     <div class="modal">
-      <h2>🔑 Gemini API Key</h2>
+      <h2>⚙️ Cài đặt API & Bảo mật</h2>
       <p>
-        Chỉ cần cho chế độ <b>Chụp AI</b> (chế độ <b>Quay Realtime</b> chạy trực tiếp không cần key).<br>
-        Lấy miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>
+        Chế độ <b>Quay Realtime</b> miễn phí 0 API. <b>Chụp AI</b> cần Gemini API Key (<a href="https://aistudio.google.com/apikey" target="_blank">lấy miễn phí</a>).
       </p>
+
+      <label>Gemini API Key</label>
       <input type="password" id="apiKeyInput" placeholder="Dán Gemini API Key..." autocomplete="off" />
+
+      <label>Giới hạn cảnh báo API / ngày</label>
+      <input type="number" id="dailyLimitInput" min="10" max="10000" value="250" />
+
+      <div class="modal-actions" style="margin-bottom:10px;">
+        <button class="btn btn-secondary btn-sm" style="flex:1" onclick="resetApiUsage()">↺ Reset lượt API hôm nay</button>
+      </div>
+
       <div class="modal-actions">
         <button class="btn btn-secondary" style="flex:1" onclick="closeApiModal()">Đóng</button>
-        <button class="btn btn-primary" style="flex:1" onclick="saveApiKey()">Lưu Key</button>
+        <button class="btn btn-primary" style="flex:1" onclick="saveSettings()">Lưu</button>
       </div>
     </div>
   </div>
@@ -495,6 +666,159 @@
 
 <script>
   // ============================================================
+  // AUTH (SHA-256 Password Lock)
+  // Mật khẩu mặc định: orbeez2026
+  // ============================================================
+  const PASSWORD_HASH = '2f1ffc4a4089ea4552beb9a0ea173dc895732be8193c9869f50a0423ea86d7c9';
+  const AUTH_SESSION_KEY = 'orbeez_auth_ok';
+  let failedAttempts = 0;
+  let lockUntil = 0;
+
+  async function sha256Hex(text) {
+    const data = new TextEncoder().encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuffer))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  function togglePassVisibility() {
+    const inp = document.getElementById('loginPassInput');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  async function attemptLogin() {
+    const errEl = document.getElementById('loginError');
+    const now = Date.now();
+    if (now < lockUntil) {
+      const waitSec = Math.ceil((lockUntil - now) / 1000);
+      errEl.textContent = `Sai quá nhiều lần. Thử lại sau ${waitSec}s.`;
+      return;
+    }
+
+    const pass = document.getElementById('loginPassInput').value;
+    if (!pass) {
+      errEl.textContent = 'Vui lòng nhập mật khẩu.';
+      return;
+    }
+
+    try {
+      const hash = await sha256Hex(pass);
+      if (hash === PASSWORD_HASH) {
+        failedAttempts = 0;
+        errEl.textContent = '';
+        sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+        unlockApp();
+      } else {
+        failedAttempts++;
+        if (failedAttempts >= 5) {
+          lockUntil = Date.now() + 30000;
+          failedAttempts = 0;
+          errEl.textContent = 'Nhập sai 5 lần! Tạm khóa 30 giây.';
+        } else {
+          errEl.textContent = `Mật khẩu không đúng (${failedAttempts}/5).`;
+        }
+      }
+    } catch (e) {
+      errEl.textContent = 'Cần truy cập qua HTTPS để xác thực.';
+    }
+  }
+
+  function unlockApp() {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appWrap').classList.remove('hidden');
+    renderApiUsage();
+    startCamera();
+    if (!loopStarted) {
+      loopStarted = true;
+      requestAnimationFrame(renderLoop);
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    stopRecording();
+    if (video.srcObject) {
+      video.srcObject.getTracks().forEach(t => t.stop());
+      video.srcObject = null;
+    }
+    document.getElementById('loginPassInput').value = '';
+    document.getElementById('loginError').textContent = '';
+    document.getElementById('appWrap').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+  }
+
+  document.getElementById('loginPassInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') attemptLogin();
+  });
+
+  // ============================================================
+  // API USAGE TRACKER (Hôm nay + 1 phút gần nhất)
+  // ============================================================
+  const USAGE_KEY = 'orbeez_api_usage';
+  const LIMIT_KEY = 'orbeez_api_daily_limit';
+  const RPM_LIMIT = 10;
+
+  function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function getUsageState() {
+    const today = getTodayStr();
+    let state = { date: today, count: 0, recentTimestamps: [] };
+    try {
+      const saved = JSON.parse(localStorage.getItem(USAGE_KEY) || 'null');
+      if (saved && saved.date === today) {
+        state = saved;
+      }
+    } catch {}
+    const oneMinAgo = Date.now() - 60000;
+    state.recentTimestamps = (state.recentTimestamps || []).filter(ts => ts > oneMinAgo);
+    return state;
+  }
+
+  function getDailyLimit() {
+    return Number(localStorage.getItem(LIMIT_KEY)) || 250;
+  }
+
+  function recordApiCall() {
+    const state = getUsageState();
+    state.count += 1;
+    state.recentTimestamps.push(Date.now());
+    localStorage.setItem(USAGE_KEY, JSON.stringify(state));
+    renderApiUsage();
+  }
+
+  function resetApiUsage() {
+    const state = { date: getTodayStr(), count: 0, recentTimestamps: [] };
+    localStorage.setItem(USAGE_KEY, JSON.stringify(state));
+    renderApiUsage();
+    showToast('↺ Đã đặt lại bộ đếm lượt API hôm nay');
+  }
+
+  function renderApiUsage() {
+    const state = getUsageState();
+    const dailyLimit = getDailyLimit();
+    const rpmCount = state.recentTimestamps.length;
+    const pct = Math.min(100, Math.round((state.count / dailyLimit) * 100));
+
+    document.getElementById('apiUsageText').textContent = `⚡ API AI hôm nay: ${state.count} / ${dailyLimit}`;
+    document.getElementById('apiMinuteText').textContent = ` • Phút này: ${rpmCount}/${RPM_LIMIT}`;
+
+    const fill = document.getElementById('apiUsageFill');
+    fill.style.width = `${pct}%`;
+    if (pct >= 90) fill.style.background = '#ff4757';
+    else if (pct >= 70) fill.style.background = '#ffd93d';
+    else fill.style.background = '#6bcb77';
+  }
+
+  // Cập nhật lại bộ đếm mỗi phút để số "Phút này" tự giảm về 0
+  setInterval(() => {
+    if (sessionStorage.getItem(AUTH_SESSION_KEY) === '1') renderApiUsage();
+  }, 10000);
+
+  // ============================================================
   // DOM & STATE
   // ============================================================
   const video = document.getElementById('video');
@@ -502,7 +826,6 @@
   const dCtx = displayCanvas.getContext('2d', { willReadFrequently: false });
   const photoPreview = document.getElementById('photoPreview');
 
-  // Offscreen canvas nhỏ (240x180) cho xử lý CV cực nhanh 30-60 FPS
   const PROC_W = 240;
   const PROC_H = 180;
   const procCanvas = document.createElement('canvas');
@@ -512,15 +835,16 @@
 
   let apiKey = localStorage.getItem('orbeez_api_key') || '';
   let currentFacing = 'environment';
-  let mode = 'realtime'; // 'realtime' | 'photo'
+  let mode = 'realtime';
   let isTracking = true;
   let soundEnabled = true;
+  let loopStarted = false;
 
   // CV Settings
   let sensitivity = 42;
   let minBlobPixels = 12;
   let lineRatio = 0.50;
-  let bgFrame = null; // Uint8ClampedArray nếu user bấm "Lấy mẫu nền"
+  let bgFrame = null;
 
   // Tracker State
   let tracks = [];
@@ -606,7 +930,6 @@
     const totalPixels = PROC_W * PROC_H;
     const mask = new Uint8Array(totalPixels);
 
-    // Nếu chưa bấm "Lấy mẫu nền", ước lượng màu nền trung bình của khung hình
     let avgR = 0, avgG = 0, avgB = 0;
     if (!bgFrame) {
       let samples = 0;
@@ -631,7 +954,6 @@
       if (diff > thresh) mask[p] = 1;
     }
 
-    // Connected components (BFS)
     const visited = new Uint8Array(totalPixels);
     const blobs = [];
     const queue = new Int32Array(totalPixels);
@@ -660,7 +982,6 @@
         if (cy < minY) minY = cy;
         if (cy > maxY) maxY = cy;
 
-        // 4-neighbors
         if (cx > 0) {
           const n = cur - 1;
           if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; }
@@ -682,7 +1003,6 @@
       if (count >= minBlobPixels && count <= maxBlobPixels) {
         const bw = maxX - minX + 1;
         const bh = maxY - minY + 1;
-        // Lọc bỏ nhiễu quá dẹt (tỉ lệ cạnh quá lệch)
         const aspect = bw / bh;
         if (aspect > 0.25 && aspect < 4.0) {
           blobs.push({
@@ -725,7 +1045,6 @@
         tr.r = b.r;
         tr.missed = 0;
 
-        // Kiểm tra vượt qua vạch đếm (cả 2 chiều)
         if (!tr.counted) {
           const crossedDown = tr.prevY < lineY && tr.y >= lineY;
           const crossedUp = tr.prevY > lineY && tr.y <= lineY;
@@ -742,10 +1061,8 @@
       }
     }
 
-    // Xóa track bị mất dấu lâu
     tracks = tracks.filter(t => t.missed <= 5);
 
-    // Tạo track mới cho các blob chưa ghép
     for (let i = 0; i < blobs.length; i++) {
       if (!matchedBlobIndices.has(i)) {
         tracks.push({
@@ -785,7 +1102,6 @@
       const scaleY = H / PROC_H;
       const lineY = H * lineRatio;
 
-      // Vẽ vạch đếm
       const isFlash = performance.now() < lineFlashUntil;
       dCtx.save();
       dCtx.strokeStyle = isFlash ? '#2ed573' : 'rgba(255, 71, 87, 0.9)';
@@ -797,7 +1113,6 @@
       dCtx.stroke();
       dCtx.setLineDash([]);
 
-      // Vẽ khung tròn quanh từng hạt đang track
       for (const tr of tracks) {
         if (tr.missed > 0) continue;
         const cx = tr.x * scaleX;
@@ -815,7 +1130,6 @@
         dCtx.fillText(`#${tr.id}`, cx - r * 0.5, cy - r - 4);
       }
 
-      // Vẽ bộ đếm lên góc video (để khi quay video lưu lại sẽ có sẵn số đếm!)
       if (isRecording) {
         dCtx.fillStyle = 'rgba(0,0,0,0.65)';
         dCtx.fillRect(14, H - 64, 210, 48);
@@ -826,7 +1140,6 @@
       dCtx.restore();
     }
 
-    // Cập nhật FPS mỗi giây
     frameCounter++;
     const now = performance.now();
     if (now - lastFpsTime >= 1000) {
@@ -837,7 +1150,7 @@
   }
 
   // ============================================================
-  // VIDEO RECORDING (Lưu video kèm khung đếm realtime)
+  // VIDEO RECORDING
   // ============================================================
   function toggleRecording() {
     if (isRecording) stopRecording();
@@ -912,7 +1225,17 @@
       return;
     }
 
-    // Chụp frame sạch trực tiếp từ video
+    const usage = getUsageState();
+    const dailyLimit = getDailyLimit();
+    if (usage.recentTimestamps.length >= RPM_LIMIT) {
+      showToast(`⚠️ Đã đạt ${RPM_LIMIT} lượt/phút. Đợi vài giây để tránh bị Google khóa tạm!`);
+      return;
+    }
+    if (usage.count >= dailyLimit) {
+      showToast(`⚠️ Đã đạt ngưỡng cảnh báo ${dailyLimit} lượt hôm nay! Dùng Quay Realtime (0 API) hoặc tăng giới hạn trong Cài đặt.`);
+      return;
+    }
+
     const snap = document.createElement('canvas');
     snap.width = video.videoWidth;
     snap.height = video.videoHeight;
@@ -928,6 +1251,8 @@
     document.getElementById('loading').classList.add('active');
     document.getElementById('resultPanel').classList.remove('active');
 
+    recordApiCall();
+
     try {
       const result = await callGemini(base64);
       showResult(result);
@@ -937,7 +1262,6 @@
 
     document.getElementById('loading').classList.remove('active');
 
-    // Tự quay lại live camera sau 3 giây
     setTimeout(() => {
       photoPreview.classList.add('hidden');
       displayCanvas.classList.remove('hidden');
@@ -970,8 +1294,11 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
+      if (res.status === 429) {
+        throw new Error('⚠️ Hết lượt gọi API miễn phí (429). Đợi 1 phút hoặc dùng Quay Realtime (0 API).');
+      }
       if (res.status === 403 || res.status === 401) {
-        throw new Error('API Key không hợp lệ. Bấm 🔑 API Key để nhập lại.');
+        throw new Error('API Key không hợp lệ. Bấm 🔑 Cài đặt để nhập lại.');
       }
       throw new Error(err.error?.message || `Lỗi API (${res.status})`);
     }
@@ -1053,29 +1380,33 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
 
   function openApiModal() {
     document.getElementById('apiKeyInput').value = apiKey;
+    document.getElementById('dailyLimitInput').value = getDailyLimit();
     document.getElementById('apiModal').classList.add('active');
   }
   function closeApiModal() {
     document.getElementById('apiModal').classList.remove('active');
   }
-  function saveApiKey() {
-    const key = document.getElementById('apiKeyInput').value.trim();
-    apiKey = key;
-    localStorage.setItem('orbeez_api_key', key);
+  function saveSettings() {
+    apiKey = document.getElementById('apiKeyInput').value.trim();
+    localStorage.setItem('orbeez_api_key', apiKey);
+    const lim = Math.max(10, Number(document.getElementById('dailyLimitInput').value) || 250);
+    localStorage.setItem(LIMIT_KEY, String(lim));
+    renderApiUsage();
     closeApiModal();
-    showToast(key ? '✅ Đã lưu Gemini API Key!' : 'Đã xóa API Key');
+    showToast('✅ Đã lưu cài đặt!');
   }
 
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 3200);
+    setTimeout(() => t.classList.remove('show'), 3500);
   }
 
-  // Start!
-  startCamera();
-  requestAnimationFrame(renderLoop);
+  // Kiểm tra phiên đăng nhập khi mở trang
+  if (sessionStorage.getItem(AUTH_SESSION_KEY) === '1') {
+    unlockApp();
+  }
 </script>
 </body>
 </html>
