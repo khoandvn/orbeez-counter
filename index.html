@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0f0c29">
-  <title>🫧 Orbeez Counter</title>
+  <title>📦 Bộ đếm kho vật tư Hunex</title>
   <link rel="manifest" href="manifest.json">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -506,8 +506,8 @@
   <div class="login-screen" id="loginScreen">
     <div class="login-card">
       <div class="login-logo">🔒</div>
-      <h1>Orbeez Counter</h1>
-      <p>Nhập mật khẩu để mở ứng dụng đếm hạt bằng camera</p>
+      <h1>Bộ đếm kho vật tư Hunex</h1>
+      <p>Nhập mật khẩu để mở ứng dụng đếm vật tư bằng camera</p>
       <div class="pass-wrap">
         <input type="password" id="loginPassInput" placeholder="Nhập mật khẩu..." autocomplete="current-password" />
         <button class="toggle-pass" type="button" onclick="togglePassVisibility()">👁️</button>
@@ -523,8 +523,8 @@
     <!-- Header -->
     <div class="header">
       <div class="header-left">
-        <h1>🫧 Orbeez Counter</h1>
-        <p>Quay realtime & chụp đếm hạt ô zê</p>
+        <h1>📦 Bộ đếm kho vật tư Hunex</h1>
+        <p>Quay realtime & chụp đếm vật tư</p>
       </div>
       <div class="header-actions">
         <button class="settings-btn" onclick="openApiModal()">🔑 Cài đặt</button>
@@ -667,9 +667,9 @@
 <script>
   // ============================================================
   // AUTH (SHA-256 Password Lock)
-  // Mật khẩu mặc định: orbeez2026
+  // Mật khẩu được lưu dạng mã hóa SHA-256 (không hiện chữ thường trên GitHub)
   // ============================================================
-  const PASSWORD_HASH = '2f1ffc4a4089ea4552beb9a0ea173dc895732be8193c9869f50a0423ea86d7c9';
+  const PASSWORD_HASH = '072f178ed9c2b0ad7ee093f7c545e0db736ae38ba884a29ee2315c9c14b08465';
   const AUTH_SESSION_KEY = 'orbeez_auth_ok';
   let failedAttempts = 0;
   let lockUntil = 0;

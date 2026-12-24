@@ -1,7 +1,7 @@
 {
-  "name": "Orbeez Counter",
-  "short_name": "OzCounter",
-  "description": "AI đếm hạt ô zê qua camera",
+  "name": "Bộ đếm kho vật tư Hunex",
+  "short_name": "Hunex Counter",
+  "description": "Bộ đếm kho vật tư Hunex qua camera",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0f0c29",
