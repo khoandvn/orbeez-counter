@@ -8,6 +8,8 @@
   <meta name="theme-color" content="#0f0c29">
   <title>📦 Bộ đếm kho vật tư Hunex</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -226,6 +228,8 @@
       height: 100%;
       z-index: 4;
       cursor: crosshair;
+      object-fit: contain; /* ảnh ngang không bị bóp méo */
+      background: #000;
     }
 
     .hud-top {
@@ -482,7 +486,7 @@
       </div>
       <div class="header-actions">
         <button class="settings-btn" onclick="openApiModal()">🔑 Cài đặt</button>
-        <button class="settings-btn" onclick="logout()" title="Đăng xuất">🔒</button>
+        <button class="settings-btn" onclick="requestLogout()" title="Đăng xuất">🔒</button>
       </div>
     </div>
 
@@ -535,8 +539,9 @@
       <div class="controls">
         <button class="btn btn-primary" id="offlineSnapBtn" onclick="captureOffline()">📸 Chụp & Đếm (0 API)</button>
         <button class="btn btn-secondary hidden" id="resumeCamBtn" onclick="resumeLiveCamera()">🔄 Chụp mới</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('nativeFileInput').click()" title="Chụp bằng Camera gốc / Chọn ảnh">🖼️</button>
         <button class="btn btn-secondary" onclick="toggleTorch()" id="torchBtn" title="Đèn Flash">🔦</button>
-        <button class="btn btn-secondary" onclick="switchCamera()" title="Đổi camera">📷</button>
+        <button class="btn btn-secondary" onclick="switchCamera()" id="switchCamBtn" title="Đổi camera">📷</button>
       </div>
 
       <div class="tuning-panel">
@@ -703,8 +708,21 @@
     drawLiveRoiOverlay();
   }
 
+  // Người dùng tự bấm đăng xuất: hỏi có xóa API key khỏi máy không (hết phiên 3 ngày thì vẫn giữ key)
+  function requestLogout() {
+    if (apiKey && confirm('Xóa luôn Gemini API Key khỏi máy này?\n\nOK = xóa key và đăng xuất\nHủy = giữ key và đăng xuất')) {
+      apiKey = '';
+      localStorage.removeItem(API_KEY_STORAGE);
+    }
+    logout();
+  }
+
   function logout() {
     localStorage.removeItem(AUTH_STORAGE_KEY);
+    cameraRequestId++; // bỏ qua camera đang mở dở
+    resumeLiveCamera();
+    document.getElementById('resultPanel').classList.remove('active');
+    closeApiModal();
     if (video.srcObject) {
       video.srcObject.getTracks().forEach(t => t.stop());
       video.srcObject = null;
@@ -798,11 +816,20 @@
   let rimSensitivity = 11;
   let minHoleArea = 18;
   let detectedPoints = [];
+  let removedPoints = [];      // điểm máy đếm mà người dùng đã xóa (để giữ lại khi kéo thanh chỉnh)
+  let snapEditable = false;    // chỉ cho chạm sửa khi ảnh đã có kết quả đếm từng điểm
+  let cameraRequestId = 0;
+  let aiRequestId = 0;
+  let aiAbort = null;
+  const MIN_ELLIPSE_FIT = 0.9; // 1 = elip hoàn hảo; khe hở giữa các hạt dính nhau thấp hơn mức này
+  const AI_TIMEOUT_MS = 60000;
 
   async function startCamera() {
     const fb = document.getElementById('camFallback');
     const fbMsg = document.getElementById('camFallbackMsg');
+    const reqId = ++cameraRequestId;
     try {
+      if (!navigator.mediaDevices) throw new Error('cần mở trang bằng HTTPS');
       if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
@@ -812,6 +839,8 @@
         },
         audio: false
       });
+      // Đã có lần bật camera mới hơn (hoặc đã đăng xuất) -> tắt luồng này, không để chạy ngầm
+      if (reqId !== cameraRequestId) { stream.getTracks().forEach(t => t.stop()); return; }
       video.srcObject = stream;
       const track = stream.getVideoTracks()[0];
       if (track) {
@@ -823,8 +852,10 @@
       await video.play();
       fb.classList.add('hidden');
       torchOn = false;
+      document.getElementById('torchBtn').textContent = '🔦';
       drawLiveRoiOverlay();
     } catch (err) {
+      if (reqId !== cameraRequestId) return;
       fbMsg.textContent = 'Không mở được camera (thử đóng các tab camera khác hoặc bấm bật lại): ' + err.message;
       fb.classList.remove('hidden');
     }
@@ -853,19 +884,17 @@
       snapshotRawCanvas.height = Math.round(img.height * scale);
       snapshotRawCanvas.getContext('2d').drawImage(img, 0, 0, snapshotRawCanvas.width, snapshotRawCanvas.height);
 
-      snapshotCanvas.width = snapshotRawCanvas.width;
-      snapshotCanvas.height = snapshotRawCanvas.height;
-      sCtx.drawImage(snapshotRawCanvas, 0, 0);
-      snapshotCanvas.classList.remove('hidden');
-
+      showSnapshot();
       if (mode === 'ai') {
         runAIOnCurrentSnapshot();
       } else {
-        document.getElementById('snapHint').classList.remove('hidden');
-        document.getElementById('resumeCamBtn').classList.remove('hidden');
         runOfflineDetection();
       }
       URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(img.src);
+      showToast('Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG.');
     };
     img.src = URL.createObjectURL(file);
   }
@@ -935,7 +964,7 @@
   // mỗi hạt vẫn tách biệt bởi viền kim loại -> Đếm từng lỗ = từng hạt!
   // ============================================================
   function detectEyeletHoles(sourceCanvas, sensitivity, minArea) {
-    const procW = 420;
+    const procW = sourceCanvas.width > sourceCanvas.height ? 560 : 420; // ảnh ngang: giữ tỉ lệ thu nhỏ như ảnh dọc
     const procH = Math.round(procW * (sourceCanvas.height / sourceCanvas.width));
     const tmp = document.createElement('canvas');
     tmp.width = procW;
@@ -1025,6 +1054,7 @@
         queue[t++] = p;
         visited[p] = 1;
         let count = 0, sumX = 0, sumY = 0;
+        let sumXX = 0, sumYY = 0, sumXY = 0;
         let minX = procW, maxX = 0, minY = procH, maxY = 0;
 
         while (h < t) {
@@ -1034,6 +1064,9 @@
           count++;
           sumX += cx;
           sumY += cy;
+          sumXX += cx * cx;
+          sumYY += cy * cy;
+          sumXY += cx * cy;
           if (cx < minX) minX = cx;
           if (cx > maxX) maxX = cx;
           if (cy < minY) minY = cy;
@@ -1049,7 +1082,13 @@
           const bw = maxX - minX + 1;
           const bh = maxY - minY + 1;
           const aspect = bw / bh;
-          if (aspect >= 0.15 && aspect <= 6.5) {
+          // Lỗ thật có dạng elip (kể cả khi hạt nghiêng); khe hở giữa các hạt dính nhau thì nhọn góc -> loại
+          const mx = sumX / count, my = sumY / count;
+          const varX = sumXX / count - mx * mx + 1 / 12;
+          const varY = sumYY / count - my * my + 1 / 12;
+          const covXY = sumXY / count - mx * my;
+          const ellipseFit = count / (4 * Math.PI * Math.sqrt(Math.max(1e-6, varX * varY - covXY * covXY)));
+          if (aspect >= 0.15 && aspect <= 6.5 && ellipseFit >= MIN_ELLIPSE_FIT) {
             holes.push({
               x: (sumX / count) / procW * sourceCanvas.width,
               y: (sumY / count) / procH * sourceCanvas.height
@@ -1064,22 +1103,60 @@
   // ============================================================
   // MODE 1: CHỤP & ĐẾM OFFLINE (0 API + CHẠM SỬA)
   // ============================================================
-  function captureOffline() {
-    if (!video.videoWidth) { showToast('Camera chưa sẵn sàng'); return; }
-    captureVisibleVideoFrame(snapshotRawCanvas);
+  // Hiện ảnh vừa chụp / vừa chọn (snapshotRawCanvas) và xóa kết quả của ảnh cũ
+  function showSnapshot() {
+    cancelAI();
     snapshotCanvas.width = snapshotRawCanvas.width;
     snapshotCanvas.height = snapshotRawCanvas.height;
+    sCtx.drawImage(snapshotRawCanvas, 0, 0);
+    detectedPoints = [];
+    removedPoints = [];
+    snapEditable = false;
     snapshotCanvas.classList.remove('hidden');
-    document.getElementById('snapHint').classList.remove('hidden');
+    document.getElementById('snapHint').classList.add('hidden');
+    document.getElementById('resultPanel').classList.remove('active');
     document.getElementById('resumeCamBtn').classList.remove('hidden');
+    document.getElementById('torchBtn').classList.add('hidden');
+    document.getElementById('switchCamBtn').classList.add('hidden');
+    document.getElementById('aiResumeBtn').classList.remove('hidden');
     document.getElementById('offlineSnapBtn').textContent = '🔄 Đếm lại ảnh này';
-    document.getElementById('statusBadge').textContent = 'ẢNH TĨNH • 0 API';
+    document.getElementById('aiSnapBtn').textContent = '🤖 Đếm lại ảnh này';
+    document.getElementById('statusBadge').textContent = mode === 'ai' ? 'ẢNH TĨNH' : 'ẢNH TĨNH • 0 API';
+  }
+
+  // Đếm lại từ đầu sẽ bỏ các chỗ đã sửa tay -> hỏi trước
+  function confirmDiscardEdits() {
+    if (!removedPoints.length && !detectedPoints.some(p => p.manual)) return true;
+    return confirm('Đếm lại từ đầu sẽ bỏ các chỗ bạn đã sửa tay. Tiếp tục?');
+  }
+
+  function captureOffline() {
+    if (!snapshotCanvas.classList.contains('hidden')) {
+      if (!confirmDiscardEdits()) return;
+      detectedPoints = [];
+      removedPoints = [];
+      runOfflineDetection();
+      return;
+    }
+    if (!video.videoWidth) { showToast('Camera chưa sẵn sàng'); return; }
+    captureVisibleVideoFrame(snapshotRawCanvas);
+    showSnapshot();
     runOfflineDetection();
   }
 
   function runOfflineDetection() {
     if (snapshotCanvas.classList.contains('hidden')) return;
-    detectedPoints = detectEyeletHoles(snapshotRawCanvas, rimSensitivity, minHoleArea);
+    const manualPoints = detectedPoints.filter(p => p.manual);
+    const found = detectEyeletHoles(snapshotRawCanvas, rimSensitivity, minHoleArea);
+    // Giữ các chỗ đã sửa tay: bỏ lại điểm đã xóa, thêm lại điểm đã thêm (trừ khi máy vừa tự tìm ra)
+    const hitDist = tapHitDistance();
+    removedPoints.forEach(rm => {
+      const i = nearestPointIndex(found, rm.x, rm.y, hitDist / 2);
+      if (i !== -1) found.splice(i, 1);
+    });
+    detectedPoints = found.concat(manualPoints.filter(p => nearestPointIndex(found, p.x, p.y, hitDist) === -1));
+    snapEditable = true;
+    document.getElementById('snapHint').classList.remove('hidden');
     redrawSnapshot();
   }
 
@@ -1117,14 +1194,33 @@
     document.getElementById('offlineLabel').textContent = `Đã đếm ${detectedPoints.length} hạt ô-zê (Chạm ảnh để thêm/bớt)`;
   }
 
+  function tapHitDistance() { return Math.max(24, snapshotCanvas.width * 0.04); }
+
+  // Điểm GẦN NHẤT trong bán kính maxDist (-1 nếu không có)
+  function nearestPointIndex(points, x, y, maxDist) {
+    let best = -1, bestDist = maxDist;
+    points.forEach((pt, i) => {
+      const d = Math.hypot(pt.x - x, pt.y - y);
+      if (d <= bestDist) { best = i; bestDist = d; }
+    });
+    return best;
+  }
+
   snapshotCanvas.addEventListener('click', e => {
+    if (!snapEditable) return;
     const rect = snapshotCanvas.getBoundingClientRect();
-    const clickX = (e.clientX - rect.left) * (snapshotCanvas.width / rect.width);
-    const clickY = (e.clientY - rect.top) * (snapshotCanvas.height / rect.height);
-    const hitDist = Math.max(24, snapshotCanvas.width * 0.04);
-    const hitIdx = detectedPoints.findIndex(pt => Math.hypot(pt.x - clickX, pt.y - clickY) <= hitDist);
-    if (hitIdx !== -1) detectedPoints.splice(hitIdx, 1);
-    else detectedPoints.push({ x: clickX, y: clickY });
+    // object-fit: contain -> trừ phần viền đen quanh ảnh
+    const scale = Math.min(rect.width / snapshotCanvas.width, rect.height / snapshotCanvas.height);
+    const clickX = (e.clientX - rect.left - (rect.width - snapshotCanvas.width * scale) / 2) / scale;
+    const clickY = (e.clientY - rect.top - (rect.height - snapshotCanvas.height * scale) / 2) / scale;
+    if (clickX < 0 || clickY < 0 || clickX > snapshotCanvas.width || clickY > snapshotCanvas.height) return;
+    const hitIdx = nearestPointIndex(detectedPoints, clickX, clickY, tapHitDistance());
+    if (hitIdx !== -1) {
+      const [removed] = detectedPoints.splice(hitIdx, 1);
+      if (!removed.manual) removedPoints.push(removed);
+    } else {
+      detectedPoints.push({ x: clickX, y: clickY, manual: true });
+    }
     redrawSnapshot();
     if (mode === 'ai') {
       document.getElementById('totalCount').textContent = detectedPoints.length;
@@ -1132,11 +1228,16 @@
   });
 
   function resumeLiveCamera() {
+    cancelAI();
+    snapEditable = false;
     snapshotCanvas.classList.add('hidden');
     document.getElementById('snapHint').classList.add('hidden');
     document.getElementById('resumeCamBtn').classList.add('hidden');
+    document.getElementById('torchBtn').classList.remove('hidden');
+    document.getElementById('switchCamBtn').classList.remove('hidden');
     document.getElementById('aiResumeBtn').classList.add('hidden');
     document.getElementById('offlineSnapBtn').textContent = '📸 Chụp & Đếm (0 API)';
+    document.getElementById('aiSnapBtn').textContent = '🤖 Chụp & Đếm bằng Gemini AI';
     document.getElementById('statusBadge').textContent = 'LIVE • 60 FPS';
   }
 
@@ -1151,16 +1252,27 @@
   // ============================================================
   // MODE 2: CHỤP AI (GEMINI)
   // ============================================================
+  // Hủy lượt AI đang chạy (đổi tab, chụp mới, đăng xuất...) để kết quả cũ không hiện đè
+  function cancelAI() {
+    aiRequestId++;
+    if (aiAbort) aiAbort.abort();
+    aiAbort = null;
+    document.getElementById('aiSnapBtn').disabled = false;
+    document.getElementById('loading').classList.remove('active');
+  }
+
   async function captureWithAI() {
+    if (aiAbort) return; // đang đếm, không gửi thêm lượt nữa
+    if (!snapshotCanvas.classList.contains('hidden')) {
+      if (confirmDiscardEdits()) await runAIOnCurrentSnapshot();
+      return;
+    }
     if (!video.videoWidth) {
       showToast('Camera live chưa bật — bấm 📷 Bật lại Camera hoặc nút 🖼️ để chụp bằng camera gốc.');
       return;
     }
     captureVisibleVideoFrame(snapshotRawCanvas);
-    snapshotCanvas.width = snapshotRawCanvas.width;
-    snapshotCanvas.height = snapshotRawCanvas.height;
-    sCtx.drawImage(snapshotRawCanvas, 0, 0);
-    snapshotCanvas.classList.remove('hidden');
+    showSnapshot();
     await runAIOnCurrentSnapshot();
   }
 
@@ -1181,7 +1293,12 @@
       return;
     }
 
-    document.getElementById('aiResumeBtn').classList.remove('hidden');
+    const reqId = ++aiRequestId;
+    const abort = aiAbort = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; abort.abort(); }, AI_TIMEOUT_MS);
+    snapEditable = false;
+    document.getElementById('aiSnapBtn').disabled = true;
     document.getElementById('statusBadge').textContent = 'GEMINI AI • ĐANG ĐẾM';
 
     const base64 = snapshotRawCanvas.toDataURL('image/jpeg', 0.92).split(',')[1];
@@ -1190,13 +1307,16 @@
 
     recordApiCall();
     try {
-      const result = await callGemini(base64);
+      const result = await callGemini(base64, abort.signal);
+      if (reqId !== aiRequestId) return; // người dùng đã chuyển sang việc khác
+      let mismatchNote = '';
+      removedPoints = [];
       document.getElementById('resultPanel').classList.add('active');
 
       // Nếu AI trả về tọa độ từng vật tư -> vẽ đánh số lên ảnh & cho chạm sửa!
       if (Array.isArray(result.points) && result.points.length > 0) {
         detectedPoints = result.points
-          .filter(p => Array.isArray(p) && p.length >= 2)
+          .filter(p => Array.isArray(p) && p.length >= 2 && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1])))
           .map(([y, x]) => ({
             x: (Number(x) / 1000) * snapshotCanvas.width,
             y: (Number(y) / 1000) * snapshotCanvas.height
@@ -1204,8 +1324,14 @@
         redrawSnapshot();
         document.getElementById('snapHint').classList.remove('hidden');
         document.getElementById('totalCount').textContent = detectedPoints.length;
+        snapEditable = true;
+        if (result.total != null && Number(result.total) !== detectedPoints.length) {
+          mismatchNote = `⚠️ AI báo tổng ${result.total} nhưng chỉ đánh dấu được ${detectedPoints.length} điểm. Hãy kiểm tra lại trên ảnh. `;
+        }
       } else {
         detectedPoints = [];
+        sCtx.drawImage(snapshotRawCanvas, 0, 0);
+        document.getElementById('snapHint').classList.add('hidden');
         document.getElementById('totalCount').textContent = result.total ?? '?';
       }
 
@@ -1213,19 +1339,34 @@
       const labels = { high: '✅ Độ tin cậy cao', medium: '⚠️ Trung bình', low: '❓ Thấp' };
       conf.textContent = labels[result.confidence] || result.confidence || '✅ Hoàn tất';
       conf.className = 'confidence ' + (result.confidence || 'high');
-      document.getElementById('notes').textContent = result.notes || '';
+      if (mismatchNote) {
+        conf.textContent = '⚠️ Cần kiểm tra lại';
+        conf.className = 'confidence low';
+      }
+      document.getElementById('notes').textContent = mismatchNote + (result.notes || '');
       document.getElementById('statusBadge').textContent = 'GEMINI AI • XONG';
     } catch (err) {
-      showToast(err.message);
-      resumeLiveCamera();
+      if (reqId !== aiRequestId) return;
+      // Giữ nguyên ảnh để bấm "Đếm lại ảnh này"
+      detectedPoints = [];
+      removedPoints = [];
+      sCtx.drawImage(snapshotRawCanvas, 0, 0);
+      document.getElementById('snapHint').classList.add('hidden');
+      document.getElementById('statusBadge').textContent = 'GEMINI AI • LỖI';
+      showToast(timedOut ? 'AI phản hồi quá lâu. Bấm "Đếm lại ảnh này" để thử lại.' : err.message);
+    } finally {
+      clearTimeout(timer);
+      if (reqId === aiRequestId) {
+        aiAbort = null;
+        document.getElementById('aiSnapBtn').disabled = false;
+        document.getElementById('loading').classList.remove('active');
+      }
     }
-
-    document.getElementById('loading').classList.remove('active');
   }
 
-  async function callGemini(base64Image) {
+  async function callGemini(base64Image, signal) {
     const model = 'gemini-3.5-flash-lite';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     const body = {
       contents: [{
         parts: [
@@ -1245,15 +1386,19 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
       }],
       generationConfig: {
         temperature: 0.1,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 32768,
         responseMimeType: "application/json"
       }
     };
 
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify(body),
+      signal
+    }).catch(err => {
+      if (err.name === 'AbortError') throw err;
+      throw new Error('Không kết nối được Gemini. Kiểm tra mạng hoặc dùng Đếm Offline.');
     });
 
     if (!res.ok) {
@@ -1264,9 +1409,15 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
     }
 
     const data = await res.json();
-    const text = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+    const candidate = data.candidates?.[0];
+    if (candidate?.finishReason === 'MAX_TOKENS') {
+      throw new Error('Ảnh có quá nhiều hạt, AI trả lời chưa hết. Hãy chia nhỏ ra chụp nhiều lần.');
+    }
+    const text = (candidate?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
     const m = text.match(/\{[\s\S]*\}/);
-    if (m) return JSON.parse(m[0]);
+    if (m) {
+      try { return JSON.parse(m[0]); } catch {}
+    }
     throw new Error('Không đọc được kết quả AI. Thử chụp lại.');
   }
 
@@ -1310,6 +1461,9 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
   if (isSessionValid()) {
     unlockApp();
   }
+
+  // Lưu app vào máy để mở được khi mất mạng
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
