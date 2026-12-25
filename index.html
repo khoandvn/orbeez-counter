@@ -483,6 +483,7 @@
       <div class="header-left">
         <h1>📦 Bộ đếm kho vật tư Hunex</h1>
         <p id="sessionInfo">Đếm ô-zê Offline (0 API) & AI Gemini</p>
+        <p>Phiên bản 2.0</p>
       </div>
       <div class="header-actions">
         <button class="settings-btn" onclick="openApiModal()">🔑 Cài đặt</button>
@@ -821,7 +822,8 @@
   let cameraRequestId = 0;
   let aiRequestId = 0;
   let aiAbort = null;
-  const MIN_ELLIPSE_FIT = 0.9; // 1 = elip hoàn hảo; khe hở giữa các hạt dính nhau thấp hơn mức này
+  const MIN_ELLIPSE_FIT = 0.92; // 1 = elip hoàn hảo; khe hở giữa các hạt dính nhau thấp hơn mức này
+  const MIN_VOTES = 3;          // lỗ phải hiện ra ở ít nhất chừng này mức quét mới được tính
   const AI_TIMEOUT_MS = 60000;
 
   async function startCamera() {
@@ -964,12 +966,14 @@
   // mỗi hạt vẫn tách biệt bởi viền kim loại -> Đếm từng lỗ = từng hạt!
   // ============================================================
   function detectEyeletHoles(sourceCanvas, sensitivity, minArea) {
-    const procW = sourceCanvas.width > sourceCanvas.height ? 560 : 420; // ảnh ngang: giữ tỉ lệ thu nhỏ như ảnh dọc
+    // Ảnh ngang: giữ tỉ lệ thu nhỏ như ảnh dọc
+    const procW = sourceCanvas.width > sourceCanvas.height ? 960 : 720;
     const procH = Math.round(procW * (sourceCanvas.height / sourceCanvas.width));
     const tmp = document.createElement('canvas');
     tmp.width = procW;
     tmp.height = procH;
     const tCtx = tmp.getContext('2d', { willReadFrequently: true });
+    tCtx.imageSmoothingQuality = 'high';
     tCtx.drawImage(sourceCanvas, 0, 0, procW, procH);
     const data = tCtx.getImageData(0, 0, procW, procH).data;
 
@@ -998,106 +1002,109 @@
     const y0 = Math.floor(procH * ROI.y);
     const x1 = Math.floor(procW * (ROI.x + ROI.w));
     const y1 = Math.floor(procH * (ROI.y + ROI.h));
-    const rad = 16;
 
-    // 2. Đánh dấu viền kim loại tối màu (rim = 1)
-    const rim = new Uint8Array(total);
-    for (let y = y0; y < y1; y++) {
-      const top = Math.max(0, y - rad);
-      const bot = Math.min(procH, y + rad + 1);
-      for (let x = x0; x < x1; x++) {
-        const left = Math.max(0, x - rad);
-        const right = Math.min(procW, x + rad + 1);
-        const area = (bot - top) * (right - left);
-        const sum = integral[bot * stride + right] - integral[top * stride + right]
-                  - integral[bot * stride + left]  + integral[top * stride + left];
-        const localMean = sum / area;
-        if (gray[y * procW + x] < localMean - sensitivity) {
-          rim[y * procW + x] = 1;
+    // Thanh "Cỡ lỗ tối thiểu" tính theo ảnh rộng 420 (560 nếu ảnh ngang) -> quy đổi sang cỡ ảnh đang xử lý
+    const minCount = minArea * (720 / 420) ** 2;
+    const maxCount = total * 0.04;
+    const label = new Uint8Array(total); // 0 = chưa xét, 1 = viền tối, 2 = đã xét
+    const diff = new Int16Array(total);
+    const queue = new Int32Array(total);
+    const candidates = [];
+
+    // 2. Quét nhiều cỡ vùng lân cận và nhiều mức viền: hạt sáng, hạt tối, chỗ lóa đều có mức phù hợp
+    for (const rad of [14, 28, 56]) {
+      for (let y = y0; y < y1; y++) {
+        const top = Math.max(0, y - rad) * stride;
+        const bot = Math.min(procH, y + rad + 1) * stride;
+        const rows = (bot - top) / stride;
+        for (let x = x0; x < x1; x++) {
+          const left = Math.max(0, x - rad);
+          const right = Math.min(procW, x + rad + 1);
+          const mean = (integral[bot + right] - integral[top + right] - integral[bot + left] + integral[top + left]) / (rows * (right - left));
+          diff[y * procW + x] = mean - gray[y * procW + x];
         }
       }
-    }
-
-    // 3. Flood-fill từ 4 cạnh khung ROI để đánh dấu nền bên ngoài (outside = 1)
-    const outside = new Uint8Array(total);
-    const queue = new Int32Array(total);
-    let head = 0, tail = 0;
-
-    const pushIfBright = (x, y) => {
-      const p = y * procW + x;
-      if (!rim[p] && !outside[p]) { outside[p] = 1; queue[tail++] = p; }
-    };
-    for (let x = x0; x < x1; x++) { pushIfBright(x, y0); pushIfBright(x, y1 - 1); }
-    for (let y = y0; y < y1; y++) { pushIfBright(x0, y); pushIfBright(x1 - 1, y); }
-
-    while (head < tail) {
-      const cur = queue[head++];
-      const cx = cur % procW;
-      const cy = (cur / procW) | 0;
-      if (cx > x0) { const n = cur - 1; if (!rim[n] && !outside[n]) { outside[n] = 1; queue[tail++] = n; } }
-      if (cx < x1 - 1) { const n = cur + 1; if (!rim[n] && !outside[n]) { outside[n] = 1; queue[tail++] = n; } }
-      if (cy > y0) { const n = cur - procW; if (!rim[n] && !outside[n]) { outside[n] = 1; queue[tail++] = n; } }
-      if (cy < y1 - 1) { const n = cur + procW; if (!rim[n] && !outside[n]) { outside[n] = 1; queue[tail++] = n; } }
-    }
-
-    // 4. Mọi vùng sáng CÒN LẠI (!rim && !outside) chính là LỖ RỖNG bên trong hạt ô-zê!
-    const visited = new Uint8Array(total);
-    const holes = [];
-    const maxHoleArea = Math.floor(total * 0.04);
-
-    for (let y = y0 + 1; y < y1 - 1; y++) {
-      for (let x = x0 + 1; x < x1 - 1; x++) {
-        const p = y * procW + x;
-        if (rim[p] || outside[p] || visited[p]) continue;
-
-        let h = 0, t = 0;
-        queue[t++] = p;
-        visited[p] = 1;
-        let count = 0, sumX = 0, sumY = 0;
-        let sumXX = 0, sumYY = 0, sumXY = 0;
-        let minX = procW, maxX = 0, minY = procH, maxY = 0;
-
-        while (h < t) {
-          const cur = queue[h++];
-          const cx = cur % procW;
-          const cy = (cur / procW) | 0;
-          count++;
-          sumX += cx;
-          sumY += cy;
-          sumXX += cx * cx;
-          sumYY += cy * cy;
-          sumXY += cx * cy;
-          if (cx < minX) minX = cx;
-          if (cx > maxX) maxX = cx;
-          if (cy < minY) minY = cy;
-          if (cy > maxY) maxY = cy;
-
-          if (cx > x0) { const n = cur - 1; if (!rim[n] && !outside[n] && !visited[n]) { visited[n] = 1; queue[t++] = n; } }
-          if (cx < x1 - 1) { const n = cur + 1; if (!rim[n] && !outside[n] && !visited[n]) { visited[n] = 1; queue[t++] = n; } }
-          if (cy > y0) { const n = cur - procW; if (!rim[n] && !outside[n] && !visited[n]) { visited[n] = 1; queue[t++] = n; } }
-          if (cy < y1 - 1) { const n = cur + procW; if (!rim[n] && !outside[n] && !visited[n]) { visited[n] = 1; queue[t++] = n; } }
+      for (const k of [-0.3, 0, 0.3, 0.6, 1, 1.6, 2.4, 3.4]) {
+        const level = sensitivity * k;
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            const p = y * procW + x;
+            label[p] = diff[p] > level ? 1 : 0;
+          }
         }
 
-        if (count >= minArea && count <= maxHoleArea) {
-          const bw = maxX - minX + 1;
-          const bh = maxY - minY + 1;
-          const aspect = bw / bh;
-          // Lỗ thật có dạng elip (kể cả khi hạt nghiêng); khe hở giữa các hạt dính nhau thì nhọn góc -> loại
-          const mx = sumX / count, my = sumY / count;
-          const varX = sumXX / count - mx * mx + 1 / 12;
-          const varY = sumYY / count - my * my + 1 / 12;
-          const covXY = sumXY / count - mx * my;
-          const ellipseFit = count / (4 * Math.PI * Math.sqrt(Math.max(1e-6, varX * varY - covXY * covXY)));
-          if (aspect >= 0.15 && aspect <= 6.5 && ellipseFit >= MIN_ELLIPSE_FIT) {
-            holes.push({
-              x: (sumX / count) / procW * sourceCanvas.width,
-              y: (sumY / count) / procH * sourceCanvas.height
-            });
+        // 3. Gom từng vùng sáng liền nhau, chỉ lấy vùng bị viền tối bao kín (vùng chạm mép khung là nền)
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            const start = y * procW + x;
+            if (label[start]) continue;
+            let h = 0, t = 0;
+            queue[t++] = start;
+            label[start] = 2;
+            let touchesEdge = false;
+            let sumX = 0, sumY = 0, sumXX = 0, sumYY = 0, sumXY = 0;
+            while (h < t) {
+              const cur = queue[h++];
+              const cx = cur % procW;
+              const cy = (cur / procW) | 0;
+              sumX += cx; sumY += cy;
+              sumXX += cx * cx; sumYY += cy * cy; sumXY += cx * cy;
+              if (cx === x0 || cx === x1 - 1 || cy === y0 || cy === y1 - 1) touchesEdge = true;
+              if (cx > x0 && !label[cur - 1]) { label[cur - 1] = 2; queue[t++] = cur - 1; }
+              if (cx < x1 - 1 && !label[cur + 1]) { label[cur + 1] = 2; queue[t++] = cur + 1; }
+              if (cy > y0 && !label[cur - procW]) { label[cur - procW] = 2; queue[t++] = cur - procW; }
+              if (cy < y1 - 1 && !label[cur + procW]) { label[cur + procW] = 2; queue[t++] = cur + procW; }
+            }
+            const count = t;
+            if (touchesEdge || count < minCount || count > maxCount) continue;
+
+            // Lỗ thật có dạng elip hoặc chữ nhật (kể cả khi nghiêng); khe hở giữa các hạt thì nhọn góc -> loại
+            const mx = sumX / count, my = sumY / count;
+            const varX = sumXX / count - mx * mx + 1 / 12;
+            const varY = sumYY / count - my * my + 1 / 12;
+            const covXY = sumXY / count - mx * my;
+            const fit = count / (4 * Math.PI * Math.sqrt(Math.max(1e-6, varX * varY - covXY * covXY)));
+            if (fit < MIN_ELLIPSE_FIT) continue;
+            const mid = (varX + varY) / 2;
+            const dev = Math.sqrt(((varX - varY) / 2) ** 2 + covXY * covXY);
+            const long = 2 * Math.sqrt(mid + dev), short = 2 * Math.sqrt(Math.max(0.01, mid - dev));
+            if (long / short > 6) continue;
+            candidates.push({ mx, my, count, fit, long, short });
           }
         }
       }
     }
-    return holes;
+
+    return pickConsistentHoles(candidates).map(c => ({
+      x: c.mx / procW * sourceCanvas.width,
+      y: c.my / procH * sourceCanvas.height
+    }));
+  }
+
+  // Một lỗ hiện ra ở nhiều mức quét -> gộp lại; sau đó chỉ giữ các lỗ có cỡ và hình giống số đông
+  function pickConsistentHoles(candidates) {
+    const groups = [];
+    candidates.sort((a, b) => b.count - a.count);
+    for (const c of candidates) {
+      const g = groups.find(g => Math.hypot(g.mx - c.mx, g.my - c.my) < Math.max(2, g.short * 0.5) && c.count > g.count * 0.55);
+      if (g) { g.votes++; if (c.fit > g.best.fit) g.best = c; }
+      else groups.push({ mx: c.mx, my: c.my, count: c.count, short: c.short, votes: 1, best: c });
+    }
+    const seen = groups.filter(g => g.votes >= MIN_VOTES);
+    if (!seen.length) return [];
+    // Cỡ phổ biến nhất: nhóm có nhiều lỗ cùng cỡ nhất (tính theo số lần thấy)
+    const sim = (a, b) => a.count > b.count * 0.55 && a.count < b.count * 1.8 && a.long < b.long * 1.45 && a.long > b.long * 0.65;
+    let ref = null, refScore = -1;
+    for (const g of seen) {
+      let s = 0;
+      for (const o of seen) if (sim(o.best, g.best)) s += Math.min(o.votes, 8);
+      if (s > refScore) { ref = g; refScore = s; }
+    }
+    const kept = [];
+    seen.filter(g => sim(g.best, ref.best)).sort((a, b) => b.votes * b.best.fit - a.votes * a.best.fit).forEach(g => {
+      if (!kept.some(k => Math.hypot(k.best.mx - g.best.mx, k.best.my - g.best.my) < Math.max(k.best.short, g.best.short) * 0.9)) kept.push(g);
+    });
+    return kept.map(g => Object.assign(g.best, { votes: g.votes })).sort((a, b) => a.my - b.my);
   }
 
   // ============================================================

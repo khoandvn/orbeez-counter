@@ -37,5 +37,6 @@ Mật khẩu chỉ che giao diện, không phải bảo mật thật: mã nguồ
 
 ## Mẹo đếm Offline
 
+- Trải hạt **một lớp**, chụp thẳng từ trên xuống. Chỉ đếm được vật có lỗ (ô-zê, khoen); nhãn vải hoặc vật đặc thì không.
 - Nền sáng, trơn, ánh sáng đều; tránh lóa trên viền kim loại vì viền bị hở thì hạt không được đếm.
 - Hạt nhỏ bị sót: giảm **Cỡ lỗ ô-zê tối thiểu** hoặc đưa camera lại gần.
