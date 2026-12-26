@@ -10,6 +10,8 @@ const app = express();
 app.get(["/", "/index.html"], (req, res) => res.sendFile(join(__dirname, "index.html")));
 app.get("/manifest.json", (req, res) => res.sendFile(join(__dirname, "manifest.json")));
 app.get("/sw.js", (req, res) => res.sendFile(join(__dirname, "sw.js")));
+app.get("/bo-dem.js", (req, res) => res.sendFile(join(__dirname, "bo-dem.js")));
+app.use("/models", express.static(join(__dirname, "models")));
 app.use("/icons", express.static(join(__dirname, "icons")));
 
 const PORT = process.env.PORT || 3000;

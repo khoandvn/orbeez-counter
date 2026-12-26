@@ -1,9 +1,11 @@
 // Lưu app vào máy để "Đếm Offline" mở được cả khi mất mạng.
 // Có mạng: luôn lấy bản mới nhất. Mất mạng hoặc mạng quá chậm: dùng bản đã lưu.
 const CACHE_PREFIX = 'hunex-counter-';
-const CACHE = CACHE_PREFIX + 'v1';
+const CACHE = CACHE_PREFIX + 'v2';
 const FILES = [
   './',
+  'bo-dem.js',
+  'models/khoen-chu-d.bin',
   'manifest.json',
   'icons/icon-192.png',
   'icons/icon-512.png',
