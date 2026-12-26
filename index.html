@@ -438,6 +438,29 @@
     }
     .modal-actions { display: flex; gap: 8px; margin-top: 4px; }
 
+    /* ---- VẬT TƯ MẪU ---- */
+    .material-row { display: flex; gap: 8px; width: 94%; max-width: 540px; margin: 6px 0; }
+    .material-row select {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #2a2660;
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .material-row .btn { flex: 0 0 auto; }
+    .material-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; min-height: 72px; }
+    .material-thumbs img {
+      width: 72px; height: 72px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+    }
+
     /* ---- TOAST ---- */
     .toast {
       position: fixed;
@@ -483,7 +506,7 @@
       <div class="header-left">
         <h1>📦 Bộ đếm kho vật tư Hunex</h1>
         <p id="sessionInfo">Đếm ô-zê Offline (0 API) & AI Gemini</p>
-        <p>Phiên bản 2.0</p>
+        <p>Phiên bản 2.1</p>
       </div>
       <div class="header-actions">
         <button class="settings-btn" onclick="openApiModal()">🔑 Cài đặt</button>
@@ -561,6 +584,11 @@
 
     <!-- MODE 2: CHỤP AI (GEMINI) -->
     <div id="aiUI" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <div class="material-row">
+        <select id="materialSelect" onchange="onMaterialChange()" aria-label="Chọn vật tư cần đếm"></select>
+        <button class="btn btn-secondary btn-sm" onclick="openMaterialModal(true)">➕ Mẫu mới</button>
+        <button class="btn btn-secondary btn-sm hidden" id="editMaterialBtn" onclick="openMaterialModal(false)" title="Sửa mẫu" aria-label="Sửa mẫu">✏️</button>
+      </div>
       <div class="controls">
         <button class="btn btn-ai" id="aiSnapBtn" onclick="captureWithAI()">🤖 Chụp & Đếm bằng Gemini AI</button>
         <button class="btn btn-secondary hidden" id="aiResumeBtn" onclick="resumeLiveCamera()">🔄 Chụp mới</button>
@@ -577,7 +605,7 @@
 
     <div class="result-panel" id="resultPanel">
       <div class="total-count" id="totalCount">0</div>
-      <div class="total-label">hạt ô-zê (Gemini AI)</div>
+      <div class="total-label" id="totalLabel">vật tư (Gemini AI)</div>
       <div style="text-align:center"><div class="confidence" id="confidence">—</div></div>
       <div class="notes" id="notes"></div>
     </div>
@@ -595,6 +623,12 @@
       <label>Gemini API Key</label>
       <input type="password" id="apiKeyInput" placeholder="Dán Gemini API Key..." autocomplete="off" />
 
+      <label>Model AI</label>
+      <div class="material-row" style="width:100%;margin:0 0 12px;">
+        <select id="modelSelect" aria-label="Model AI"></select>
+        <button class="btn btn-secondary btn-sm" onclick="loadModelList()">Tải danh sách</button>
+      </div>
+
       <label>Giới hạn cảnh báo API / ngày</label>
       <input type="number" id="dailyLimitInput" min="10" max="10000" value="250" />
 
@@ -605,6 +639,25 @@
       <div class="modal-actions">
         <button class="btn btn-secondary" style="flex:1" onclick="closeApiModal()">Đóng</button>
         <button class="btn btn-primary" style="flex:1" onclick="saveSettings()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khai báo vật tư bằng ảnh mẫu -->
+  <div class="modal-overlay" id="materialModal">
+    <div class="modal">
+      <h2>📦 Vật tư mẫu</h2>
+      <p>Chụp <b>gần, rõ, đúng 1 cái</b> trên nền trơn. Nên có 2–3 ảnh: mặt trên, mặt dưới, nằm nghiêng.</p>
+      <label for="materialName">Tên vật tư</label>
+      <input type="text" id="materialName" maxlength="60" placeholder="Ví dụ: Khoen chữ D 20mm" autocomplete="off" />
+      <label>Ảnh mẫu (tối đa 3, chạm ảnh để xóa)</label>
+      <div class="material-thumbs" id="materialThumbs"></div>
+      <input type="file" id="materialFileInput" accept="image/*" multiple class="hidden" onchange="handleMaterialFiles(event)" />
+      <button class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:12px;" onclick="document.getElementById('materialFileInput').click()">📷 Chụp / chọn ảnh mẫu</button>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-sm hidden" id="deleteMaterialBtn" onclick="deleteMaterial()">🗑️ Xóa</button>
+        <button class="btn btn-secondary btn-sm" style="flex:1" onclick="closeMaterialModal()">Đóng</button>
+        <button class="btn btn-primary btn-sm" onclick="saveMaterial()">Lưu mẫu</button>
       </div>
     </div>
   </div>
@@ -724,6 +777,7 @@
     resumeLiveCamera();
     document.getElementById('resultPanel').classList.remove('active');
     closeApiModal();
+    closeMaterialModal();
     if (video.srcObject) {
       video.srcObject.getTracks().forEach(t => t.stop());
       video.srcObject = null;
@@ -758,6 +812,9 @@
   const LIMIT_KEY = 'hunex_api_daily_limit';
   const API_KEY_STORAGE = 'orbeez_api_key';
   const RPM_LIMIT = 10;
+  const MODEL_KEY = 'hunex_ai_model';
+  const DEFAULT_MODEL = 'gemini-3.5-flash';
+  const FALLBACK_MODEL = 'gemini-3.5-flash-lite'; // dùng khi model chính hết lượt hoặc không có
 
   function getTodayStr() {
     const d = new Date();
@@ -836,8 +893,8 @@
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: currentFacing },
-          width: { ideal: 1280 },
-          height: { ideal: 960 }
+          width: { ideal: 1920 },
+          height: { ideal: 1440 }
         },
         audio: false
       });
@@ -880,7 +937,7 @@
     if (!file) return;
     const img = new Image();
     img.onload = () => {
-      const maxDim = 1280;
+      const maxDim = 2000;
       const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
       snapshotRawCanvas.width = Math.round(img.width * scale);
       snapshotRawCanvas.height = Math.round(img.height * scale);
@@ -953,7 +1010,7 @@
       sy = (vidH - sh) / 2;
     }
 
-    const outW = Math.min(960, Math.round(sw));
+    const outW = Math.min(1440, Math.round(sw));
     const outH = Math.round(outW / boxRatio);
     targetCanvas.width = outW;
     targetCanvas.height = outH;
@@ -1257,6 +1314,105 @@
   }
 
   // ============================================================
+  // VẬT TƯ MẪU (tên + 1-3 ảnh, chỉ lưu trong trình duyệt này)
+  // ============================================================
+  const MATERIALS_KEY = 'hunex_materials';
+  const MATERIAL_SELECTED_KEY = 'hunex_material_selected';
+  const MAX_MATERIAL_PHOTOS = 3;
+  let editingMaterialId = null;
+  let editingPhotos = [];
+
+  function getMaterials() {
+    try { return JSON.parse(localStorage.getItem(MATERIALS_KEY)) || []; } catch { return []; }
+  }
+  function getSelectedMaterial() {
+    const id = localStorage.getItem(MATERIAL_SELECTED_KEY);
+    return getMaterials().find(m => m.id === id) || null;
+  }
+  function renderMaterials() {
+    const sel = document.getElementById('materialSelect');
+    const current = getSelectedMaterial();
+    sel.replaceChildren(new Option('Mọi vật (chưa chọn mẫu)', ''), ...getMaterials().map(m => new Option(m.name, m.id)));
+    sel.value = current ? current.id : '';
+    document.getElementById('editMaterialBtn').classList.toggle('hidden', !current);
+  }
+  function onMaterialChange() {
+    localStorage.setItem(MATERIAL_SELECTED_KEY, document.getElementById('materialSelect').value);
+    renderMaterials();
+  }
+  function openMaterialModal(isNew) {
+    const m = isNew ? null : getSelectedMaterial();
+    editingMaterialId = m ? m.id : null;
+    editingPhotos = m ? m.photos.slice() : [];
+    document.getElementById('materialName').value = m ? m.name : '';
+    document.getElementById('deleteMaterialBtn').classList.toggle('hidden', !m);
+    renderMaterialThumbs();
+    document.getElementById('materialModal').classList.add('active');
+  }
+  function closeMaterialModal() { document.getElementById('materialModal').classList.remove('active'); }
+  function renderMaterialThumbs() {
+    document.getElementById('materialThumbs').replaceChildren(...editingPhotos.map((src, i) => {
+      const img = new Image();
+      img.src = src;
+      img.alt = `Ảnh mẫu ${i + 1}`;
+      img.onclick = () => { editingPhotos.splice(i, 1); renderMaterialThumbs(); };
+      return img;
+    }));
+  }
+  async function handleMaterialFiles(event) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    for (const file of files) {
+      if (editingPhotos.length >= MAX_MATERIAL_PHOTOS) { showToast(`Tối đa ${MAX_MATERIAL_PHOTOS} ảnh mẫu`); break; }
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const scale = Math.min(1, 512 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        editingPhotos.push(c.toDataURL('image/jpeg', 0.8));
+      } catch {
+        showToast('Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG.');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    renderMaterialThumbs();
+  }
+  function saveMaterial() {
+    const name = document.getElementById('materialName').value.trim();
+    if (!name) { showToast('Nhập tên vật tư'); return; }
+    if (!editingPhotos.length) { showToast('Thêm ít nhất 1 ảnh mẫu'); return; }
+    const list = getMaterials();
+    const id = editingMaterialId || String(Date.now());
+    const item = { id, name, photos: editingPhotos };
+    const i = list.findIndex(m => m.id === id);
+    if (i === -1) list.push(item); else list[i] = item;
+    try {
+      localStorage.setItem(MATERIALS_KEY, JSON.stringify(list));
+    } catch {
+      showToast('Bộ nhớ trình duyệt đã đầy. Hãy xóa bớt mẫu cũ.');
+      return;
+    }
+    localStorage.setItem(MATERIAL_SELECTED_KEY, id);
+    renderMaterials();
+    closeMaterialModal();
+    showToast(`✅ Đã lưu mẫu "${name}"`);
+  }
+  function deleteMaterial() {
+    const m = getMaterials().find(x => x.id === editingMaterialId);
+    if (!m || !confirm(`Xóa mẫu "${m.name}"?`)) return;
+    localStorage.setItem(MATERIALS_KEY, JSON.stringify(getMaterials().filter(x => x.id !== m.id)));
+    renderMaterials();
+    closeMaterialModal();
+  }
+  renderMaterials();
+
+  // ============================================================
   // MODE 2: CHỤP AI (GEMINI)
   // ============================================================
   // Hủy lượt AI đang chạy (đổi tab, chụp mới, đăng xuất...) để kết quả cũ không hiện đè
@@ -1308,32 +1464,38 @@
     document.getElementById('aiSnapBtn').disabled = true;
     document.getElementById('statusBadge').textContent = 'GEMINI AI • ĐANG ĐẾM';
 
-    const base64 = snapshotRawCanvas.toDataURL('image/jpeg', 0.92).split(',')[1];
+    // Chỉ gửi phần trong khung xanh, để AI không đếm vật nằm ngoài khung
+    const crop = document.createElement('canvas');
+    crop.width = Math.round(snapshotRawCanvas.width * ROI.w);
+    crop.height = Math.round(snapshotRawCanvas.height * ROI.h);
+    crop.getContext('2d').drawImage(snapshotRawCanvas,
+      snapshotRawCanvas.width * ROI.x, snapshotRawCanvas.height * ROI.y, crop.width, crop.height,
+      0, 0, crop.width, crop.height);
+    const base64 = crop.toDataURL('image/jpeg', 0.92).split(',')[1];
+    const material = getSelectedMaterial();
     document.getElementById('loading').classList.add('active');
     document.getElementById('resultPanel').classList.remove('active');
 
-    recordApiCall();
     try {
-      const result = await callGemini(base64, abort.signal);
+      const result = await callGemini(base64, material, abort.signal);
       if (reqId !== aiRequestId) return; // người dùng đã chuyển sang việc khác
       let mismatchNote = '';
       removedPoints = [];
       document.getElementById('resultPanel').classList.add('active');
 
-      // Nếu AI trả về tọa độ từng vật tư -> vẽ đánh số lên ảnh & cho chạm sửa!
-      if (Array.isArray(result.points) && result.points.length > 0) {
-        detectedPoints = result.points
-          .filter(p => Array.isArray(p) && p.length >= 2 && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1])))
-          .map(([y, x]) => ({
-            x: (Number(x) / 1000) * snapshotCanvas.width,
-            y: (Number(y) / 1000) * snapshotCanvas.height
-          }));
+      // AI trả về khung bao [ymin, xmin, ymax, xmax] của từng vật -> vẽ số lên ảnh & cho chạm sửa
+      const hasList = Array.isArray(result.items);
+      if (hasList) {
+        detectedPoints = dedupeBoxes(result.items.map(it => it && it.box_2d)).map(([y0, x0, y1, x1]) => ({
+          x: (ROI.x + (x0 + x1) / 2000 * ROI.w) * snapshotCanvas.width,
+          y: (ROI.y + (y0 + y1) / 2000 * ROI.h) * snapshotCanvas.height
+        }));
         redrawSnapshot();
         document.getElementById('snapHint').classList.remove('hidden');
         document.getElementById('totalCount').textContent = detectedPoints.length;
         snapEditable = true;
         if (result.total != null && Number(result.total) !== detectedPoints.length) {
-          mismatchNote = `⚠️ AI báo tổng ${result.total} nhưng chỉ đánh dấu được ${detectedPoints.length} điểm. Hãy kiểm tra lại trên ảnh. `;
+          mismatchNote = `⚠️ AI báo tổng ${result.total} nhưng đánh dấu ${detectedPoints.length} vật. `;
         }
       } else {
         detectedPoints = [];
@@ -1341,16 +1503,17 @@
         document.getElementById('snapHint').classList.add('hidden');
         document.getElementById('totalCount').textContent = result.total ?? '?';
       }
+      document.getElementById('totalLabel').textContent = material ? material.name : 'vật tư (chưa chọn mẫu)';
 
+      // Không hiện "độ tin cậy" do AI tự chấm: AI hay tự chấm cao cả khi đếm sai
       const conf = document.getElementById('confidence');
-      const labels = { high: '✅ Độ tin cậy cao', medium: '⚠️ Trung bình', low: '❓ Thấp' };
-      conf.textContent = labels[result.confidence] || result.confidence || '✅ Hoàn tất';
-      conf.className = 'confidence ' + (result.confidence || 'high');
+      conf.textContent = '👀 Hãy kiểm tra lại các số trên ảnh';
+      conf.className = 'confidence medium';
       if (mismatchNote) {
         conf.textContent = '⚠️ Cần kiểm tra lại';
         conf.className = 'confidence low';
       }
-      document.getElementById('notes').textContent = mismatchNote + (result.notes || '');
+      document.getElementById('notes').textContent = `${mismatchNote}${result.notes || ''} (${result.model})`;
       document.getElementById('statusBadge').textContent = 'GEMINI AI • XONG';
     } catch (err) {
       if (reqId !== aiRequestId) return;
@@ -1371,28 +1534,67 @@
     }
   }
 
-  async function callGemini(base64Image, signal) {
-    const model = 'gemini-3.5-flash-lite';
+  // Bỏ khung sai định dạng và khung trùng nhau (AI đôi khi đánh dấu một vật hai lần)
+  function dedupeBoxes(boxes) {
+    const kept = [];
+    const area = b => (b[2] - b[0]) * (b[3] - b[1]);
+    for (const raw of boxes) {
+      if (!Array.isArray(raw) || raw.length !== 4) continue;
+      const b = raw.map(Number);
+      if (!b.every(Number.isFinite) || b[2] <= b[0] || b[3] <= b[1]) continue;
+      const dup = kept.some(k => {
+        const ih = Math.min(b[2], k[2]) - Math.max(b[0], k[0]);
+        const iw = Math.min(b[3], k[3]) - Math.max(b[1], k[1]);
+        if (ih <= 0 || iw <= 0) return false;
+        return ih * iw / (area(b) + area(k) - ih * iw) > 0.7;
+      });
+      if (!dup) kept.push(b);
+    }
+    return kept;
+  }
+
+  function getModel() { return localStorage.getItem(MODEL_KEY) || DEFAULT_MODEL; }
+
+  // Model chính hết lượt / không có / quá tải -> tự chuyển sang model nhẹ
+  async function callGemini(base64Image, material, signal) {
+    const model = getModel();
+    try {
+      return await requestGemini(model, base64Image, material, signal);
+    } catch (err) {
+      if (![404, 429, 503].includes(err.status) || model === FALLBACK_MODEL) throw err;
+      const result = await requestGemini(FALLBACK_MODEL, base64Image, material, signal);
+      return Object.assign(result, { model: `${model} không dùng được (${err.status}), đã dùng ${FALLBACK_MODEL}` });
+    }
+  }
+
+  function buildCountParts(base64Image, material) {
+    const image = data => ({ inline_data: { mime_type: 'image/jpeg', data } });
+    const parts = [];
+    if (material) {
+      parts.push({ text: `REFERENCE: the next ${material.photos.length} photo(s) show ONE target item, named ${JSON.stringify(material.name)}. Do not count items in these reference photos.` });
+      material.photos.forEach(p => parts.push(image(p.split(',')[1])));
+    }
+    parts.push({ text: 'COUNTING PHOTO:' }, image(base64Image));
+    parts.push({
+      text: `You count warehouse parts. Detect every ${material ? 'item in the COUNTING PHOTO that is the same kind of part as the REFERENCE' : 'small part lying on the table in the COUNTING PHOTO'}.
+RULES:
+1. The same part may be rotated, upside down, standing on its side, or partly covered by other parts. Give each physical part exactly one box, even when parts touch or overlap.
+2. A part with a hole, a loop or several components is still ONE part. Never box a component, a hole or a shadow separately.
+3. Ignore ${material ? 'every other kind of object, ' : ''}scratches, dirt, light reflections, hands, tools and the table.
+4. Do not guess parts that are completely hidden. Do not box empty table.
+Answer with JSON only:
+{"items": [{"box_2d": [ymin, xmin, ymax, xmax]}], "total": <number of items>, "notes": "<one short sentence in Vietnamese with full diacritics>"}
+box_2d is normalized to 0-1000 in the COUNTING PHOTO.`
+    });
+    return parts;
+  }
+
+  async function requestGemini(model, base64Image, material, signal) {
+    recordApiCall();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     const body = {
-      contents: [{
-        parts: [
-          { inline_data: { mime_type: "image/jpeg", data: base64Image } },
-          {
-            text: `You are an industrial warehouse inventory counter.
-TASK: Count ALL small parts/items (metal eyelets, screws, nuts, washers, beads, or hardware components) placed in the main counting area of this image.
-RULES:
-1. Ignore rulers, calculators, desk edges, hands, shadows, or background clutter.
-2. Locate the center point [y, x] (normalized 0 to 1000, where y=0 is top, x=0 is left) of EVERY single item, even if touching.
-3. "total" MUST equal the length of "points".
-
-RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
-{"total": <number>, "confidence": "<high|medium|low>", "points": [[y1, x1], [y2, x2]], "notes": "<short Vietnamese note>"}`
-          }
-        ]
-      }],
+      contents: [{ parts: buildCountParts(base64Image, material) }],
       generationConfig: {
-        temperature: 0.1,
         maxOutputTokens: 32768,
         responseMimeType: "application/json"
       }
@@ -1410,9 +1612,10 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      if (res.status === 429) throw new Error('⚠️ Hết lượt API miễn phí (429). Đợi 1 phút hoặc dùng Đếm Offline.');
-      if (res.status === 403 || res.status === 401) throw new Error('API Key không hợp lệ. Bấm 🔑 Cài đặt để kiểm tra.');
-      throw new Error(err.error?.message || `Lỗi API (${res.status})`);
+      let msg = err.error?.message || `Lỗi API (${res.status})`;
+      if (res.status === 429) msg = '⚠️ Hết lượt API miễn phí (429). Đợi 1 phút hoặc dùng Đếm Offline.';
+      if (res.status === 403 || res.status === 401 || /API key not valid/i.test(msg)) msg = 'API Key không hợp lệ. Bấm 🔑 Cài đặt để kiểm tra.';
+      throw Object.assign(new Error(msg), { status: res.status });
     }
 
     const data = await res.json();
@@ -1423,7 +1626,7 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
     const text = (candidate?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
     const m = text.match(/\{[\s\S]*\}/);
     if (m) {
-      try { return JSON.parse(m[0]); } catch {}
+      try { return Object.assign(JSON.parse(m[0]), { model }); } catch {}
     }
     throw new Error('Không đọc được kết quả AI. Thử chụp lại.');
   }
@@ -1441,7 +1644,33 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
     resumeLiveCamera();
   }
 
+  function setModelOptions(names) {
+    const sel = document.getElementById('modelSelect');
+    const current = sel.value || getModel();
+    sel.replaceChildren(...[...new Set([current, ...names])].map(n => new Option(n, n)));
+    sel.value = current;
+  }
+  // Hỏi Gemini xem key này dùng được những model nào (không tính vào lượt đếm)
+  async function loadModelList() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    if (!key) { showToast('Nhập Gemini API Key trước'); return; }
+    try {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', { headers: { 'x-goog-api-key': key } });
+      if (!res.ok) throw new Error();
+      const names = ((await res.json()).models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => m.name.replace('models/', ''))
+        .filter(n => /^gemini-/.test(n) && !/image|tts|audio|live|embedding|computer|robotics/.test(n));
+      setModelOptions(names);
+      showToast(`Có ${names.length} model. Chọn rồi bấm Lưu.`);
+    } catch {
+      showToast('Không tải được danh sách model. Kiểm tra key và mạng.');
+    }
+  }
+
   function openApiModal() {
+    document.getElementById('modelSelect').replaceChildren();
+    setModelOptions([DEFAULT_MODEL, FALLBACK_MODEL]);
     document.getElementById('apiKeyInput').value = apiKey;
     document.getElementById('dailyLimitInput').value = getDailyLimit();
     document.getElementById('apiModal').classList.add('active');
@@ -1450,6 +1679,7 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown, no code fences):
   function saveSettings() {
     apiKey = document.getElementById('apiKeyInput').value.trim();
     localStorage.setItem(API_KEY_STORAGE, apiKey);
+    localStorage.setItem(MODEL_KEY, document.getElementById('modelSelect').value);
     const lim = Math.max(10, Number(document.getElementById('dailyLimitInput').value) || 250);
     localStorage.setItem(LIMIT_KEY, String(lim));
     renderApiUsage();

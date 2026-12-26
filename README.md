@@ -7,6 +7,12 @@ Web app đếm hạt ô-zê (và vật tư nhỏ) bằng camera điện thoại.
 - **📸 Đếm Ô-zê Offline (0 API)**: tìm lỗ của từng hạt ngay trên máy, không gửi ảnh đi đâu.
 - **🤖 Đếm bằng Gemini AI**: gửi ảnh tới Gemini, cần mạng và API key.
 
+Offline chỉ dành cho vật có lỗ (ô-zê, khoen). Vật tư khác thì dùng Gemini và khai báo mẫu.
+
+### Khai báo vật tư mẫu
+
+Tab Gemini → **➕ Mẫu mới** → nhập tên, thêm 1–3 ảnh chụp gần đúng 1 cái (mặt trên, mặt dưới, nằm nghiêng) → **Lưu mẫu**. Khi đếm, chọn vật tư trong danh sách. Mẫu chỉ lưu trong trình duyệt của máy đó.
+
 Ở cả hai chế độ, chạm vào ảnh để thêm hạt, chạm vào số để xóa.
 
 ## Dùng trên điện thoại
