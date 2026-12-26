@@ -296,6 +296,17 @@
       color: #6bcb77;
     }
     .stat-label { font-size: 12px; opacity: 0.72; margin-top: 2px; }
+    .count-warn {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255,217,61,0.16);
+      color: #ffd93d;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .key-status { font-size: 13px; line-height: 1.45; margin-bottom: 12px; }
 
     /* ---- CONTROLS ---- */
     .controls {
@@ -505,8 +516,8 @@
     <div class="header">
       <div class="header-left">
         <h1>📦 Bộ đếm kho vật tư Hunex</h1>
-        <p id="sessionInfo">Đếm ô-zê Offline (0 API) & AI Gemini</p>
-        <p>Phiên bản 2.1</p>
+        <p id="sessionInfo">Đếm trên máy & AI Gemini</p>
+        <p>Phiên bản 3.0</p>
       </div>
       <div class="header-actions">
         <button class="settings-btn" onclick="openApiModal()">🔑 Cài đặt</button>
@@ -530,7 +541,7 @@
 
     <!-- 2 Focused Modes -->
     <div class="mode-toggle">
-      <button class="mode-btn active" id="tabOffline" onclick="switchMode('offline')">📸 Đếm Ô-zê Offline (0 API)</button>
+      <button class="mode-btn active" id="tabOffline" onclick="switchMode('offline')">📸 Đếm không cần key</button>
       <button class="mode-btn" id="tabAI" onclick="switchMode('ai')">🤖 Đếm bằng Gemini AI</button>
     </div>
 
@@ -553,22 +564,26 @@
 
     <input type="file" id="nativeFileInput" accept="image/*" capture="environment" class="hidden" onchange="handleNativeFile(event)" />
 
-    <!-- MODE 1: ĐẾM LỖ Ô-ZÊ OFFLINE (Tách được cả hạt dính nhau!) -->
+    <!-- MODE 1: ĐẾM TRÊN MÁY (theo mẫu đã học, hoặc tìm lỗ ô-zê) -->
     <div id="offlineUI" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <div class="material-row">
+        <select id="kindSelect" onchange="onKindChange()" aria-label="Chọn loại vật tư cần đếm"></select>
+      </div>
       <div class="stat-card">
         <div class="stat-value" id="offlineCount">0</div>
-        <div class="stat-label" id="offlineLabel">Đưa hạt ô-zê vào khung xanh rồi bấm Chụp</div>
+        <div class="stat-label" id="offlineLabel"></div>
+        <div class="count-warn hidden" id="offlineWarn"></div>
       </div>
 
       <div class="controls">
-        <button class="btn btn-primary" id="offlineSnapBtn" onclick="captureOffline()">📸 Chụp & Đếm (0 API)</button>
+        <button class="btn btn-primary" id="offlineSnapBtn" onclick="captureOffline()">📸 Chụp & Đếm</button>
         <button class="btn btn-secondary hidden" id="resumeCamBtn" onclick="resumeLiveCamera()">🔄 Chụp mới</button>
         <button class="btn btn-secondary" onclick="document.getElementById('nativeFileInput').click()" title="Chụp bằng Camera gốc / Chọn ảnh">🖼️</button>
         <button class="btn btn-secondary" onclick="toggleTorch()" id="torchBtn" title="Đèn Flash">🔦</button>
         <button class="btn btn-secondary" onclick="switchCamera()" id="switchCamBtn" title="Đổi camera">📷</button>
       </div>
 
-      <div class="tuning-panel">
+      <div class="tuning-panel" id="tuningPanel">
         <div class="tuning-row">
           <label>Độ nhạy viền kim loại</label>
           <input type="range" id="rimSlider" min="4" max="35" value="11" oninput="onTuningChange()" />
@@ -616,12 +631,13 @@
     <div class="modal">
       <h2>⚙️ Cài đặt API Key</h2>
       <p>
-        <b>Đếm Ô-zê Offline</b> miễn phí 0 API.<br>
+        Tab <b>Đếm không cần key</b> dùng được ngay, không phải nhập gì.<br>
         Nhập Gemini API Key để dùng <b>Đếm bằng Gemini AI</b> (<a href="https://aistudio.google.com/apikey" target="_blank">lấy key</a>).
       </p>
 
       <label>Gemini API Key</label>
       <input type="password" id="apiKeyInput" placeholder="Dán Gemini API Key..." autocomplete="off" />
+      <div class="key-status" id="keyStatus" role="status"></div>
 
       <label>Model AI</label>
       <div class="material-row" style="width:100%;margin:0 0 12px;">
@@ -1165,11 +1181,98 @@
   }
 
   // ============================================================
+  // ĐẾM THEO MẪU ĐÃ HỌC (bo-dem.js chạy riêng trong Web Worker)
+  // Thêm loại mới: thêm file vào models/, thêm một dòng ở đây và trong sw.js
+  // ============================================================
+  const KINDS = [
+    { id: 'khoen-chu-d', name: 'Khoen chữ D', unit: 'khoen chữ D', model: 'models/khoen-chu-d.bin' },
+    { id: 'o-ze', name: 'Ô-zê (hạt có lỗ tròn)', unit: 'hạt ô-zê' }
+  ];
+  const KIND_KEY = 'hunex_offline_kind';
+  const SURE_SCORE = 0.5;       // dưới mức này: vẫn đếm nhưng tô vàng để người dùng nhìn lại
+  const OVERLAP_DIST = 0.55;    // hai tâm gần hơn chừng này lần cỡ vật -> đang chồng nhau
+  let kind = KINDS.find(k => k.id === localStorage.getItem(KIND_KEY)) || KINDS[0];
+  let itemSize = 0;             // cỡ một cái trong ảnh hiện tại (0 = không biết)
+  let counterWorker = null;
+  let countRequestId = 0;
+  let counting = false;
+  const countWaiting = new Map();
+
+  function renderKinds() {
+    const sel = document.getElementById('kindSelect');
+    sel.replaceChildren(...KINDS.map(k => new Option(`Đếm: ${k.name}`, k.id)));
+    sel.value = kind.id;
+    document.getElementById('tuningPanel').classList.toggle('hidden', !!kind.model);
+    showOfflinePrompt();
+  }
+  function showOfflinePrompt() {
+    document.getElementById('offlineCount').textContent = '0';
+    document.getElementById('offlineLabel').textContent = `Đưa ${kind.unit} vào khung xanh rồi bấm Chụp`;
+    document.getElementById('offlineWarn').classList.add('hidden');
+  }
+  function onKindChange() {
+    const hasSnap = !snapshotCanvas.classList.contains('hidden');
+    const next = KINDS.find(k => k.id === document.getElementById('kindSelect').value);
+    if (hasSnap && !confirmDiscardEdits()) { renderKindValue(); return; }
+    kind = next;
+    localStorage.setItem(KIND_KEY, kind.id);
+    renderKinds();
+    if (hasSnap) { showSnapshot(); runOfflineDetection(); }
+  }
+  function renderKindValue() { document.getElementById('kindSelect').value = kind.id; }
+
+  function countWithModel(sourceCanvas, model) {
+    if (!counterWorker) {
+      counterWorker = new Worker('bo-dem.js');
+      counterWorker.onmessage = e => {
+        const w = countWaiting.get(e.data.id);
+        countWaiting.delete(e.data.id);
+        if (w) e.data.error ? w.reject(new Error(e.data.error)) : w.resolve(e.data);
+      };
+      counterWorker.onerror = () => {
+        countWaiting.forEach(w => w.reject(new Error('Không chạy được bộ đếm. Hãy tải lại trang khi có mạng.')));
+        countWaiting.clear();
+        counterWorker = null;
+      };
+    }
+    const { width, height } = sourceCanvas;
+    const rgba = sourceCanvas.getContext('2d').getImageData(0, 0, width, height).data.buffer;
+    const id = ++countRequestId;
+    return new Promise((resolve, reject) => {
+      countWaiting.set(id, { resolve, reject });
+      counterWorker.postMessage({ id, model: new URL(model, location.href).href, width, height, rgba }, [rgba]);
+    });
+  }
+
+  function setCounting(on) {
+    counting = on;
+    document.getElementById('offlineSnapBtn').disabled = on;
+    if (on) {
+      document.getElementById('offlineCount').textContent = '…';
+      document.getElementById('offlineLabel').textContent = 'Đang đếm...';
+      document.getElementById('offlineWarn').classList.add('hidden');
+    }
+  }
+
+  // Nói rõ khi con số chưa chắc: chỗ mờ, khoen chồng nhau, không thấy cái nào
+  function offlineWarning() {
+    if (!kind.model) return '';
+    if (!detectedPoints.length) return `⚠️ Không thấy ${kind.unit} nào. Đưa máy lại gần, chụp thẳng từ trên xuống, nền trơn. Loại khác thì chọn ở ô phía trên.`;
+    const unsure = detectedPoints.filter(p => !p.manual && p.score < SURE_SCORE).length;
+    const auto = detectedPoints.filter(p => !p.manual);
+    const overlap = auto.filter(p => auto.some(q => q !== p && Math.hypot(p.x - q.x, p.y - q.y) < itemSize * OVERLAP_DIST)).length;
+    if (overlap) return `⚠️ Có khoảng ${overlap} cái đang chồng lên nhau, số này có thể sai. Hãy gạt cho rời ra rồi chụp lại.`;
+    if (unsure) return `⚠️ ${unsure} chỗ màu vàng máy chưa chắc. Hãy nhìn lại các chỗ đó.`;
+    return '';
+  }
+
+  // ============================================================
   // MODE 1: CHỤP & ĐẾM OFFLINE (0 API + CHẠM SỬA)
   // ============================================================
   // Hiện ảnh vừa chụp / vừa chọn (snapshotRawCanvas) và xóa kết quả của ảnh cũ
   function showSnapshot() {
     cancelAI();
+    cancelCount();
     snapshotCanvas.width = snapshotRawCanvas.width;
     snapshotCanvas.height = snapshotRawCanvas.height;
     sCtx.drawImage(snapshotRawCanvas, 0, 0);
@@ -1208,8 +1311,41 @@
     runOfflineDetection();
   }
 
+  // Bỏ kết quả của lượt đếm đang chạy dở (đổi ảnh, đổi tab, đăng xuất...)
+  function cancelCount() {
+    countRequestId++;
+    setCounting(false);
+  }
+
+  async function runModelDetection() {
+    if (counting) return;
+    snapEditable = false;
+    setCounting(true);
+    let result = null, failed = null;
+    const pending = countWithModel(snapshotRawCanvas, kind.model);
+    const reqId = countRequestId;
+    try { result = await pending; } catch (err) { failed = err; }
+    if (reqId !== countRequestId) return; // người dùng đã chuyển sang ảnh khác
+    setCounting(false);
+    if (failed) {
+      showOfflinePrompt();
+      document.getElementById('offlineLabel').textContent = 'Chưa đếm được ảnh này';
+      showToast(failed.message);
+      return;
+    }
+    const W = snapshotRawCanvas.width, H = snapshotRawCanvas.height;
+    itemSize = result.size;
+    detectedPoints = result.points.filter(p =>
+      p.x >= W * ROI.x && p.x <= W * (ROI.x + ROI.w) && p.y >= H * ROI.y && p.y <= H * (ROI.y + ROI.h));
+    snapEditable = true;
+    document.getElementById('snapHint').classList.remove('hidden');
+    redrawSnapshot();
+  }
+
   function runOfflineDetection() {
     if (snapshotCanvas.classList.contains('hidden')) return;
+    if (kind.model) { runModelDetection(); return; }
+    itemSize = 0;
     const manualPoints = detectedPoints.filter(p => p.manual);
     const found = detectEyeletHoles(snapshotRawCanvas, rimSensitivity, minHoleArea);
     // Giữ các chỗ đã sửa tay: bỏ lại điểm đã xóa, thêm lại điểm đã thêm (trừ khi máy vừa tự tìm ra)
@@ -1236,11 +1372,12 @@
     sCtx.strokeRect(W * ROI.x, H * ROI.y, W * ROI.w, H * ROI.h);
     sCtx.setLineDash([]);
 
-    const dotR = Math.max(13, Math.round(W * 0.022));
+    // Vật nhỏ, nằm sát nhau: thu nhỏ chấm để không che mất nhau
+    const dotR = itemSize && mode === 'offline' ? Math.max(8, Math.min(W * 0.022, itemSize * 0.2)) : Math.max(13, Math.round(W * 0.022));
     detectedPoints.forEach((pt, idx) => {
       sCtx.beginPath();
       sCtx.arc(pt.x, pt.y, dotR, 0, Math.PI * 2);
-      sCtx.fillStyle = 'rgba(46, 213, 115, 0.9)';
+      sCtx.fillStyle = pt.score < SURE_SCORE ? 'rgba(255, 217, 61, 0.95)' : 'rgba(46, 213, 115, 0.9)';
       sCtx.fill();
       sCtx.lineWidth = 2.5;
       sCtx.strokeStyle = '#ffffff';
@@ -1255,10 +1392,16 @@
     sCtx.restore();
 
     document.getElementById('offlineCount').textContent = detectedPoints.length;
-    document.getElementById('offlineLabel').textContent = `Đã đếm ${detectedPoints.length} hạt ô-zê (Chạm ảnh để thêm/bớt)`;
+    document.getElementById('offlineLabel').textContent = `Đã đếm ${detectedPoints.length} ${kind.unit} (chạm ảnh để thêm/bớt)`;
+    const warn = offlineWarning();
+    document.getElementById('offlineWarn').textContent = warn;
+    document.getElementById('offlineWarn').classList.toggle('hidden', !warn);
   }
 
-  function tapHitDistance() { return Math.max(24, snapshotCanvas.width * 0.04); }
+  function tapHitDistance() {
+    if (itemSize && mode === 'offline') return Math.max(14, itemSize * 0.3);
+    return Math.max(24, snapshotCanvas.width * 0.04);
+  }
 
   // Điểm GẦN NHẤT trong bán kính maxDist (-1 nếu không có)
   function nearestPointIndex(points, x, y, maxDist) {
@@ -1293,6 +1436,8 @@
 
   function resumeLiveCamera() {
     cancelAI();
+    cancelCount();
+    showOfflinePrompt();
     snapEditable = false;
     snapshotCanvas.classList.add('hidden');
     document.getElementById('snapHint').classList.add('hidden');
@@ -1300,7 +1445,7 @@
     document.getElementById('torchBtn').classList.remove('hidden');
     document.getElementById('switchCamBtn').classList.remove('hidden');
     document.getElementById('aiResumeBtn').classList.add('hidden');
-    document.getElementById('offlineSnapBtn').textContent = '📸 Chụp & Đếm (0 API)';
+    document.getElementById('offlineSnapBtn').textContent = '📸 Chụp & Đếm';
     document.getElementById('aiSnapBtn').textContent = '🤖 Chụp & Đếm bằng Gemini AI';
     document.getElementById('statusBadge').textContent = 'LIVE • 60 FPS';
   }
@@ -1411,6 +1556,7 @@
     closeMaterialModal();
   }
   renderMaterials();
+  renderKinds();
 
   // ============================================================
   // MODE 2: CHỤP AI (GEMINI)
@@ -1452,7 +1598,7 @@
       return;
     }
     if (usage.count >= dailyLimit) {
-      showToast(`⚠️ Đã đạt ngưỡng ${dailyLimit} lượt hôm nay! Dùng Đếm Offline (0 API).`);
+      showToast(`⚠️ Đã đạt ngưỡng ${dailyLimit} lượt hôm nay! Dùng tab Đếm không cần key.`);
       return;
     }
 
@@ -1607,13 +1753,13 @@ box_2d is normalized to 0-1000 in the COUNTING PHOTO.`
       signal
     }).catch(err => {
       if (err.name === 'AbortError') throw err;
-      throw new Error('Không kết nối được Gemini. Kiểm tra mạng hoặc dùng Đếm Offline.');
+      throw new Error('Không kết nối được Gemini. Kiểm tra mạng hoặc dùng tab Đếm không cần key.');
     });
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       let msg = err.error?.message || `Lỗi API (${res.status})`;
-      if (res.status === 429) msg = '⚠️ Hết lượt API miễn phí (429). Đợi 1 phút hoặc dùng Đếm Offline.';
+      if (res.status === 429) msg = '⚠️ Hết lượt API miễn phí (429). Đợi 1 phút hoặc dùng tab Đếm không cần key.';
       if (res.status === 403 || res.status === 401 || /API key not valid/i.test(msg)) msg = 'API Key không hợp lệ. Bấm 🔑 Cài đặt để kiểm tra.';
       throw Object.assign(new Error(msg), { status: res.status });
     }
@@ -1673,18 +1819,38 @@ box_2d is normalized to 0-1000 in the COUNTING PHOTO.`
     setModelOptions([DEFAULT_MODEL, FALLBACK_MODEL]);
     document.getElementById('apiKeyInput').value = apiKey;
     document.getElementById('dailyLimitInput').value = getDailyLimit();
+    checkKey(apiKey);
     document.getElementById('apiModal').classList.add('active');
   }
   function closeApiModal() { document.getElementById('apiModal').classList.remove('active'); }
-  function saveSettings() {
+  // Hỏi thẳng Google xem key có dùng được không (không tính vào lượt đếm)
+  let keyCheckId = 0; // chỉ hiện kết quả của lần kiểm tra mới nhất
+  async function checkKey(key) {
+    const el = document.getElementById('keyStatus');
+    const checkId = ++keyCheckId;
+    const show = text => { if (checkId === keyCheckId) el.textContent = text; return text; };
+    if (!key) return show('Chưa có key. Không sao, tab Đếm không cần key vẫn dùng được.');
+    show('Đang kiểm tra key...');
+    try {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': key } });
+      if (res.ok) return show('✅ Key dùng được.');
+      if ([400, 401, 403].includes(res.status)) return show('❌ Google báo key này không dùng được. Hãy tạo key mới rồi dán lại.');
+      return show(`⚠️ Đã lưu key nhưng chưa kiểm tra được (lỗi ${res.status}).`);
+    } catch {
+      return show('⚠️ Đã lưu key nhưng chưa kiểm tra được vì không có mạng.');
+    }
+  }
+  async function saveSettings() {
     apiKey = document.getElementById('apiKeyInput').value.trim();
     localStorage.setItem(API_KEY_STORAGE, apiKey);
     localStorage.setItem(MODEL_KEY, document.getElementById('modelSelect').value);
     const lim = Math.max(10, Number(document.getElementById('dailyLimitInput').value) || 250);
     localStorage.setItem(LIMIT_KEY, String(lim));
     renderApiUsage();
+    const status = await checkKey(apiKey);
+    if (status.startsWith('❌')) return; // để người dùng thấy và dán lại
     closeApiModal();
-    showToast('✅ Đã lưu cài đặt!');
+    showToast(apiKey ? status : '✅ Đã lưu cài đặt!');
   }
 
   function showToast(msg) {

@@ -4,10 +4,12 @@ Web app đếm hạt ô-zê (và vật tư nhỏ) bằng camera điện thoại.
 
 ## Chế độ
 
-- **📸 Đếm Ô-zê Offline (0 API)**: tìm lỗ của từng hạt ngay trên máy, không gửi ảnh đi đâu.
+- **📸 Đếm không cần key**: chọn loại ở ô phía trên, không gửi ảnh đi đâu.
+  - **Khoen chữ D**: bộ nhận dạng nhỏ đã học từ ảnh thật (`models/khoen-chu-d.bin`, chạy bằng `bo-dem.js`). Chỗ máy chưa chắc được tô vàng; khoen chồng nhau thì app nhắc tách ra.
+  - **Ô-zê**: tìm lỗ tròn của từng hạt.
 - **🤖 Đếm bằng Gemini AI**: gửi ảnh tới Gemini, cần mạng và API key.
 
-Offline chỉ dành cho vật có lỗ (ô-zê, khoen). Vật tư khác thì dùng Gemini và khai báo mẫu.
+Loại chưa có trong danh sách thì dùng Gemini và khai báo mẫu, hoặc dạy thêm một file mẫu mới trong `models/` rồi thêm vào `KINDS` (index.html) và `FILES` (sw.js).
 
 ### Khai báo vật tư mẫu
 
@@ -41,7 +43,7 @@ Key chỉ lưu trong trình duyệt của máy đó. **Không ghi key vào mã n
 
 Mật khẩu chỉ che giao diện, không phải bảo mật thật: mã nguồn và mã băm mật khẩu đều công khai. Đừng dùng lại mật khẩu này ở nơi khác.
 
-## Mẹo đếm Offline
+## Mẹo đếm ô-zê trên máy
 
 - Trải hạt **một lớp**, chụp thẳng từ trên xuống. Chỉ đếm được vật có lỗ (ô-zê, khoen); nhãn vải hoặc vật đặc thì không.
 - Nền sáng, trơn, ánh sáng đều; tránh lóa trên viền kim loại vì viền bị hở thì hạt không được đếm.
